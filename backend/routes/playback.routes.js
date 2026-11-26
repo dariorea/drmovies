@@ -1,0 +1,36 @@
+import express from "express";
+
+import {
+    createSession,
+    getSession,
+    resolveSession
+} from "../controllers/playback.controller.js";
+import {
+    streamPlayback,
+    streamHlsResource,
+} from "../controllers/playback-stream.controller.js";
+
+const router = express.Router();
+
+router.post("/sessions", createSession);
+
+router.get("/sessions/:id", getSession);
+
+router.get("/sessions/:id/resolve", resolveSession);
+
+router.get("/sessions/:id/stream", streamPlayback);
+
+router.head("/sessions/:id/stream", streamPlayback);
+
+router.get(
+    "/sessions/:id/resources/:resourceId",
+    streamHlsResource
+);
+
+router.head(
+    "/sessions/:id/resources/:resourceId",
+    streamHlsResource
+);
+
+export default router;
+

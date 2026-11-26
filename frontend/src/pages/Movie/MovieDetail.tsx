@@ -13,7 +13,6 @@ import { MoviePlayer } from "../../components/MoviePlayer/MoviePlayer"
 
 export const MovieID = () => {
     const [isActive, setIsActive] = useState(false)
-    const [isVimeusActive, setVimeusActive] = useState(false)
     const playerRef = useRef<HTMLDivElement | null>(null)
 
     const { id } = useParams()
@@ -33,7 +32,6 @@ export const MovieID = () => {
      */
     useEffect(() => {
         setIsActive(false)
-        setVimeusActive(false)
     }, [id])
 
     if (loading) return <Preload />
@@ -47,7 +45,6 @@ export const MovieID = () => {
     const change = () => {
 
         setIsActive(true)
-        setVimeusActive(false)
         setTimeout(() => {
 
             playerRef.current?.scrollIntoView({
@@ -58,7 +55,6 @@ export const MovieID = () => {
         }, 100)
     }
     const changeTwo = () => {
-        setVimeusActive(true)
         setIsActive(false)
         setTimeout(() => {
 
@@ -107,15 +103,7 @@ export const MovieID = () => {
                     />
 
                 </div>
-                <div
-                    className={
-                        isVimeusActive
-                        ? styles.isActive
-                        : styles.desactive
-                    }
-                >
 
-                </div>
 
             </div>
             

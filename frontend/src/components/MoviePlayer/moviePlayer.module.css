@@ -15,7 +15,7 @@
 
 .player {
     position: relative;
-    width: 60%;
+    width: 80%;
     height:auto;
     background: #000;
     overflow: hidden;
@@ -170,4 +170,35 @@
         width: 36px;
         height: 36px;
     }
+}
+
+
+
+.sourceSelector {
+    max-width: 220px;
+    min-width: 140px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.75);
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+}
+
+.sourceSelector:focus {
+    border-color: #56f5ad;
+    box-shadow: 0 0 0 2px rgba(86, 245, 173, 0.25);
+}
+
+.sourceSelector:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sourceSelector option {
+    background: #161925;
+    color: white;
 }

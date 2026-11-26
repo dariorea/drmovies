@@ -28,7 +28,12 @@
             </intent-filter>
 
         </activity>
-
+        <activity
+            android:name=".NativePlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/AppTheme.NoActionBarLaunch" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
