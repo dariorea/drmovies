@@ -19,8 +19,11 @@ export async function discoverMovieSourcesController(
             });
         }
 
-        const result = await getMovieSources(tmdbId);
+        const forceRefresh = req.query.refresh === "1";
 
+        const result = await getMovieSources(tmdbId, {
+            forceRefresh,
+        });
         return res.json(result);
 
     } catch (error) {

@@ -5,6 +5,29 @@ import { isIP } from "node:net";
 
 const SUPPORTED_FORMATS = new Set(["mp4", "hls", "dash"]);
 
+const RESOLVER_HOSTS = {
+    vimeos: {
+        hosts: new Set(["vimeos.net"]),
+    },
+
+    streamwish: {
+        wish: new Set([
+            "streamwish.to",
+            "vibuxer.com",
+            "iplayerhls.com",
+            "playerwish.com",
+            "embedwish.com",
+        ]),
+
+        vidhide: new Set([
+            "vidhide.com",
+            "callistanise.com",
+            "morencius.com",
+            "smoothpre.com",
+        ]),
+    },
+};
+
 const ALLOWED_HEADERS = {
     referer: "Referer",
     origin: "Origin",
@@ -102,6 +125,38 @@ function normalizeHeaders(headers) {
     return normalized;
 }
 
+function validateResolverUrl(resolverId, url, hostname) {
+    if (resolverId === "vimeos") {
+        return (
+            url.protocol === "https:" &&
+            RESOLVER_HOSTS.vimeos.hosts.has(hostname) &&
+            /^\/embed-[a-zA-Z0-9]+\.html$/i.test(url.pathname) &&
+            !url.search &&
+            !url.hash
+        );
+    }
+
+    if (resolverId === "streamwish") {
+        const isWish = RESOLVER_HOSTS.streamwish.wish.has(hostname);
+        const isVidHide = RESOLVER_HOSTS.streamwish.vidhide.has(hostname);
+
+        if (!isWish && !isVidHide) {
+            return false;
+        }
+
+        const expectedPath = isWish ? /^\/e\/[a-zA-Z0-9_-]+\/?$/ : /^\/v\/[a-zA-Z0-9_-]+\/?$/;
+
+        return (
+            url.protocol === "https:" &&
+            expectedPath.test(url.pathname) &&
+            !url.search &&
+            !url.hash
+        );
+    }
+
+    return false;
+}
+
 export async function normalizeSource(source) {
     if (!source || typeof source !== "object") return null;
     if (typeof source.url !== "string") return null;
@@ -166,8 +221,35 @@ export async function normalizeSource(source) {
     }
 
     const format = String(source.format || "").toLowerCase();
+    const deliveryType = source.deliveryType || null;
 
-    if (!SUPPORTED_FORMATS.has(format)) {
+    const isResolver =
+        format === "resolver" ||
+        deliveryType === "resolver";
+
+        if (isResolver) {
+            if (
+                format !== "resolver" ||
+                deliveryType !== "resolver" ||
+                source.requiresProxy !== true ||
+                !validateResolverUrl(source.resolverId, url, hostname)
+            ) {
+                return null;
+            }
+        } else if (format === "iframe" || deliveryType === "iframe") {
+        const isValidEmbed69 =
+            format === "iframe" &&
+            deliveryType === "iframe" &&
+            url.protocol === "https:" &&
+            hostname === "embed69.org" &&
+            /^\/f\/tt\d+$/.test(url.pathname) &&
+            !url.search &&
+            !url.hash;
+
+        if (!isValidEmbed69) {
+            return null;
+        }
+    } else if (!SUPPORTED_FORMATS.has(format)) {
         return null;
     }
 
@@ -179,24 +261,45 @@ export async function normalizeSource(source) {
         return null;
     }
 
-    return {
+    const normalized = {
         url: url.toString(),
+
         quality: source.quality || "Desconocida",
         language: source.language || "Desconocido",
         format,
+
         provider: source.provider || "Desconocido",
+
+        server:
+            typeof source.server === "string" && source.server.trim()
+                ? source.server.trim().slice(0, 100)
+                : null,
+
         headers,
 
         requiresProxy: source.requiresProxy === true,
-        deliveryType: source.deliveryType || null,
+        deliveryType,
 
-        providerTtl:
-            Number.isInteger(source.ttl) &&
-            source.ttl > 0 &&
-            source.ttl <= 86400
-                ? source.ttl
-                : null,
+        providerTtl: (() => {
+            const ttl = source.providerTtl ?? source.ttl;
+
+            return Number.isInteger(ttl) && ttl > 0 && ttl <= 86400
+                ? ttl
+                : null;
+        })(),
     };
+
+    if (isResolver) {
+        normalized.resolverId = source.resolverId;
+    
+        normalized.resolverProvider =
+            typeof source.resolverProvider === "string" &&
+            source.resolverProvider.trim()
+                ? source.resolverProvider.trim().slice(0, 100)
+                : normalized.provider;
+    }
+
+    return normalized;
 }
 
 export function getQualityScore(quality) {

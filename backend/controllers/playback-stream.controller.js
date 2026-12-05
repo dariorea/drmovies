@@ -290,6 +290,37 @@ function setUpstreamHeaders(res, upstreamResponse) {
     }
 }
 
+function isInvalidHlsResourceContentType(contentType) {
+    const type = String(contentType ?? "")
+        .split(";")[0]
+        .trim()
+        .toLowerCase();
+
+    if (!type) return false;
+
+    // Una imagen no es un segmento de video o audio.
+    if (type.startsWith("image/")) {
+        return true;
+    }
+
+    // Rechazamos respuestas HTML y errores textuales.
+    if (
+        type === "text/html" ||
+        type === "text/plain"
+    ) {
+        return true;
+    }
+
+    // Rechazamos respuestas de error estructuradas.
+    return [
+        "application/json",
+        "application/problem+json",
+        "application/xml",
+        "application/xhtml+xml",
+        "application/javascript",
+    ].includes(type);
+}
+
 function buildResourceUrl(sessionId, resourceId) {
     return `/api/playback/sessions/${encodeURIComponent(sessionId)}/resources/${encodeURIComponent(resourceId)}`;
 }
@@ -585,27 +616,54 @@ export async function streamHlsResource(req, res) {
             /\.m3u8?($|\?)/i.test(resource.url) ||
             contentType.includes("mpegurl");
 
-        if (isManifest) {
-            return await sendHlsManifestResult(
-                req,
-                res,
-                session.id,
-                result
-            );
-        }
-
-        return sendBinaryResponse(req, res, result);
+            if (isManifest) {
+                return await sendHlsManifestResult(
+                    req,
+                    res,
+                    session.id,
+                    result
+                );
+            }
+    
+            // No permitimos que imágenes o páginas de error
+            // se entreguen como segmentos multimedia.
+            if (
+                isInvalidHlsResourceContentType(contentType)
+            ) {
+                console.warn(
+                    "[HLS RESOURCE] Recurso multimedia inválido:",
+                    {
+                        provider: source.provider,
+                        pluginId: source.pluginId,
+                        hostname: new URL(resource.url).hostname,
+                        contentType,
+                        status: result.response.statusCode,
+                    }
+                );
+    
+                result.response.destroy();
+                result.request.destroy();
+    
+                return res.status(502).json({
+                    error: "El proveedor devolvió un recurso que no es un segmento multimedia",
+                });
+            }
+    
+            return sendBinaryResponse(req, res, result);
 
     } catch (error) {
         console.error("Error en recurso HLS:", {
             message: error.message,
             code: error.code,
             name: error.name,
+            stack: error.stack,
         });
 
         if (!res.headersSent) {
             return res.status(502).json({
                 error: "No se pudo obtener el recurso HLS",
+                details: error.message,
+                code: error.code ?? null,
             });
         }
 

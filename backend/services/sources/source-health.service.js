@@ -239,6 +239,33 @@ export async function checkSourceHealth(sourceId) {
     if (!source) {
         throw new Error("SOURCE_NOT_FOUND");
     }
+    if (
+        source.format === "iframe" &&
+        source.deliveryType === "iframe"
+    ) {
+        const checkedAt = Date.now();
+    
+        const updatedSource = updateStoredSource(sourceId, {
+            status: "embedded",
+            checkedAt,
+            detectedFormat: "iframe",
+            healthError: null,
+        });
+    
+        if (!updatedSource) {
+            throw new Error("SOURCE_EXPIRED");
+        }
+    
+        return {
+            id: sourceId,
+            status: "embedded",
+            provider: source.provider,
+            quality: source.quality,
+            format: source.format,
+            detectedFormat: "iframe",
+            checkedAt,
+        };
+    }
 
     if (
         source.requiresProxy === true ||

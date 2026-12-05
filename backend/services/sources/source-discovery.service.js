@@ -22,13 +22,16 @@ import { rankMovieSources } from "./source-ranking.service.js";
 const inFlightDiscoveries = new Map();
 
 function getSourceSignature(source) {
-    const headers = JSON.stringify(
-        Object.entries(source.headers ?? {}).sort(([a], [b]) =>
-            a.localeCompare(b)
-        )
-    );
-
-    return `${source.url}:${headers}`;
+    return JSON.stringify({
+        url: source.url,
+        headers: source.headers,
+        server: source.server,
+        quality: source.quality,
+        language: source.language,
+        format: source.format,
+        deliveryType: source.deliveryType,
+        resolverId: source.resolverId,
+    });
 }
 
 function buildSourceResponse(sourceEntry, storedSource) {
@@ -37,6 +40,7 @@ function buildSourceResponse(sourceEntry, storedSource) {
         pluginId: sourceEntry.pluginId,
         pluginName: sourceEntry.pluginName,
         provider: storedSource.provider,
+        server: storedSource.server ?? null,
         quality: storedSource.quality,
         language: storedSource.language,
         format: storedSource.format,
@@ -46,6 +50,10 @@ function buildSourceResponse(sourceEntry, storedSource) {
         requiresProxy: storedSource.requiresProxy === true,
         deliveryType: storedSource.deliveryType ?? null,
         providerTtl: storedSource.providerTtl ?? null,
+
+        ...(storedSource.deliveryType === "iframe"
+            ? { embedUrl: storedSource.url }
+            : {}),
     };
 }
 
@@ -164,8 +172,15 @@ async function loadMovieSources(tmdbId) {
     );
 }
 
-export async function getMovieSources(tmdbId) {
+export async function getMovieSources(
+    tmdbId,
+    { forceRefresh = false } = {}
+) {
     const key = String(tmdbId);
+
+    if (forceRefresh) {
+        deleteDiscoveryCache(key);
+    }
 
     const existingRequest = inFlightDiscoveries.get(key);
 

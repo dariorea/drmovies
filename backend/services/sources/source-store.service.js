@@ -15,6 +15,10 @@ function cleanExpiredSources() {
     }
 }
 
+function normalizeIdentityValue(value) {
+    return String(value || "").trim().toLowerCase();
+}
+
 function getHeadersSignature(headers = {}) {
     return JSON.stringify(
         Object.entries(headers).sort(([a], [b]) =>
@@ -22,12 +26,41 @@ function getHeadersSignature(headers = {}) {
         )
     );
 }
+function getProviderExpiresAt(source, now = Date.now()) {
+    if (
+        Number.isFinite(source.providerExpiresAt) &&
+        source.providerExpiresAt > 0
+    ) {
+        return source.providerExpiresAt;
+    }
+
+    return Number.isInteger(source.providerTtl) &&
+        source.providerTtl > 0
+        ? now + source.providerTtl * 1000
+        : null;
+}
+
+function getExpiresAt(source, now = Date.now(), ttl = SOURCE_TTL) {
+    const providerExpiresAt = getProviderExpiresAt(source, now);
+
+    return providerExpiresAt
+        ? Math.min(now + ttl, providerExpiresAt)
+        : now + ttl;
+}
 
 function isSameSource(storedSource, source) {
     return (
         storedSource.tmdbId === source.tmdbId &&
         storedSource.pluginId === source.pluginId &&
         storedSource.url === source.url &&
+        normalizeIdentityValue(storedSource.server) ===
+            normalizeIdentityValue(source.server) &&
+        normalizeIdentityValue(storedSource.quality) ===
+            normalizeIdentityValue(source.quality) &&
+        normalizeIdentityValue(storedSource.language) ===
+            normalizeIdentityValue(source.language) &&
+        normalizeIdentityValue(storedSource.format) ===
+            normalizeIdentityValue(source.format) &&
         getHeadersSignature(storedSource.headers) ===
             getHeadersSignature(source.headers)
     );
@@ -37,10 +70,12 @@ export function saveSource(source) {
     cleanExpiredSources();
 
     const id = randomUUID();
+    const now = Date.now();
 
     sources.set(id, {
         ...source,
-        expiresAt: Date.now() + SOURCE_TTL,
+        providerExpiresAt: getProviderExpiresAt(source, now),
+        expiresAt: getExpiresAt(source, now),
     });
 
     return id;
@@ -64,6 +99,20 @@ export function updateStoredSource(id, updates) {
         ...updates,
     };
 
+    const now = Date.now();
+
+    updatedSource.providerExpiresAt =
+        getProviderExpiresAt(updatedSource, now);
+
+    // No permitimos que una actualización prolongue una fuente
+    // más allá del vencimiento informado por el proveedor.
+    if (updatedSource.providerExpiresAt) {
+        updatedSource.expiresAt = Math.min(
+            updatedSource.expiresAt,
+            updatedSource.providerExpiresAt
+        );
+    }
+
     sources.set(id, updatedSource);
 
     return updatedSource;
@@ -71,6 +120,8 @@ export function updateStoredSource(id, updates) {
 
 export function getOrCreateSource(source) {
     cleanExpiredSources();
+
+    const now = Date.now();
 
     for (const [id, storedSource] of sources.entries()) {
         if (!isSameSource(storedSource, source)) {
@@ -81,14 +132,20 @@ export function getOrCreateSource(source) {
             ...storedSource,
             ...source,
 
-            // No reiniciamos el estado de salud al reutilizar
-            // una fuente que ya fue comprobada.
             status: source.requiresProxy === true
-            ? "proxy_required"
-            : storedSource.requiresProxy === true
-            ? source.status ?? "unverified"
-            : storedSource.status ?? source.status,
-            };
+                ? "proxy_required"
+                : storedSource.requiresProxy === true
+                    ? source.status ?? "unverified"
+                    : storedSource.status ?? source.status,
+        };
+
+        updatedSource.providerExpiresAt =
+            getProviderExpiresAt(updatedSource, now);
+
+        updatedSource.expiresAt = getExpiresAt(
+            updatedSource,
+            now
+        );
 
         sources.set(id, updatedSource);
 
@@ -103,7 +160,8 @@ export function getOrCreateSource(source) {
 
     const storedSource = {
         ...source,
-        expiresAt: Date.now() + SOURCE_TTL,
+        providerExpiresAt: getProviderExpiresAt(source, now),
+        expiresAt: getExpiresAt(source, now),
     };
 
     sources.set(id, storedSource);
@@ -122,9 +180,16 @@ export function extendStoredSourceTTL(id, ttlMs) {
 
     if (!source) return null;
 
+    const now = Date.now();
+    const requestedExpiry = now + ttlMs;
+
+    const expiresAt = source.providerExpiresAt
+        ? Math.min(requestedExpiry, source.providerExpiresAt)
+        : requestedExpiry;
+
     const updatedSource = {
         ...source,
-        expiresAt: Date.now() + ttlMs,
+        expiresAt,
     };
 
     sources.set(id, updatedSource);

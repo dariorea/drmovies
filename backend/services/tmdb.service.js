@@ -107,3 +107,19 @@ export async function getMovieDetails(
 
     return response.data;
 }
+
+
+/**
+ * Obtiene los identificadores externos de una película.
+ * Incluye IMDb ID, necesario para Embed69.
+ */
+ export async function getMovieExternalIds(movieId) {
+    const config = getConfig();
+
+    const response = await axios.get(
+        `${TMDB_BASE_URL}/movie/${movieId}/external_ids`,
+        config
+    );
+
+    return response.data;
+}

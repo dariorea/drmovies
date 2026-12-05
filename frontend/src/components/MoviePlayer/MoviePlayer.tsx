@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import Hls from "hls.js"
 import styles from "./moviePlayer.module.css"
 import { TvRegion } from "../TvRegion/TvRegion"
+import { useSpatialNavigation } from "@tv-spatial-navigation/react"
 
 interface MoviePlayerProps {
     tmdbId: string
@@ -31,6 +32,7 @@ interface MovieSource {
     status: string
     requiresProxy: boolean
     deliveryType?: string | null
+    embedUrl?: string
 }
 
 interface MovieSourcesResponse {
@@ -47,10 +49,12 @@ interface MovieSourcesResponse {
 
 export const MoviePlayer = ({
     tmdbId,
+    title,
     active,
 }: MoviePlayerProps) => {
 
     const videoRef = useRef<HTMLVideoElement | null>(null)
+    const playerRef = useRef<HTMLDivElement | null>(null)
 
     const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -73,8 +77,27 @@ export const MoviePlayer = ({
 
     const [sources, setSources] = useState<MovieSource[]>([])
     const [selectedSourceId, setSelectedSourceId] = useState("")
+
+    const selectedSource = sources.find(
+        source => source.id === selectedSourceId
+    )
+
+    const isIframeSource =
+        selectedSource?.deliveryType === "iframe" &&
+        typeof selectedSource.embedUrl === "string"
+
     const [isLoadingSources, setIsLoadingSources] = useState(false)
     const [sourcesReadyForTmdb, setSourcesReadyForTmdb] = useState("")
+
+    const navigation = useSpatialNavigation()
+
+    const [isSourceMenuOpen, setIsSourceMenuOpen] = useState(false)
+    const [sourceMenuIndex, setSourceMenuIndex] = useState(0)
+
+    const sourceMenuOpenRef = useRef(false)
+    const savedNavigationStateRef = useRef<
+        ReturnType<typeof navigation.captureState> | null
+    >(null)
 
     // Obtener las fuentes disponibles de la película.
     useEffect(() => {
@@ -159,8 +182,6 @@ export const MoviePlayer = ({
 
                 setSources(availableSources)
 
-                // El backend ya devuelve las fuentes ordenadas
-                // según el ranking actual.
                 setSelectedSourceId(availableSources[0].id)
 
                 setSourcesReadyForTmdb(tmdbId)
@@ -195,7 +216,8 @@ export const MoviePlayer = ({
         if (
             !active ||
             !selectedSourceId ||
-            sourcesReadyForTmdb !== tmdbId
+            sourcesReadyForTmdb !== tmdbId ||
+            isIframeSource
         ) {
             return
         }
@@ -271,6 +293,7 @@ export const MoviePlayer = ({
         tmdbId,
         selectedSourceId,
         sourcesReadyForTmdb,
+        isIframeSource,
         API_URL,
     ])
 
@@ -278,7 +301,7 @@ export const MoviePlayer = ({
     useEffect(() => {
         const video = videoRef.current
 
-        if (!video || !active || !streamUrl) return
+        if (!video || !active || !streamUrl || isIframeSource) return
 
         let hls: Hls | null = null
 
@@ -340,7 +363,7 @@ export const MoviePlayer = ({
             video.load()
         }
 
-    }, [active, streamUrl, streamFormat])
+    }, [active, streamUrl, streamFormat, isIframeSource])
 
     // Eventos del elemento de video.
     useEffect(() => {
@@ -368,8 +391,6 @@ export const MoviePlayer = ({
             setCurrentTime(video.currentTime)
             setIsLoading(false)
 
-            // Si antes del cambio estaba reproduciéndose,
-            // intentamos reanudar la nueva fuente.
             if (pendingResumeRef.current) {
                 pendingResumeRef.current = false
 
@@ -476,21 +497,116 @@ export const MoviePlayer = ({
 
     // Cambiar de proveedor o calidad.
     const changeSource = (sourceId: string) => {
-        if (
-            !sourceId ||
-            sourceId === selectedSourceId
-        ) {
+        if (!sourceId || sourceId === selectedSourceId) {
             return
         }
 
         const video = videoRef.current
 
-        // Guardamos la posición y el estado antes del cambio.
         pendingSeekRef.current = video?.currentTime ?? 0
         pendingResumeRef.current = Boolean(video && !video.paused)
 
+        const nextSource = sources.find(
+            source => source.id === sourceId
+        )
+
+        if (nextSource?.deliveryType === "iframe") {
+            setStreamUrl(undefined)
+            setStreamFormat("mp4")
+            setIsLoading(false)
+            setIsPlaying(false)
+            setError(false)
+
+            pendingSeekRef.current = 0
+            pendingResumeRef.current = false
+
+            video?.pause()
+
+            if (video) {
+                video.removeAttribute("src")
+                video.load()
+            }
+        }
+
         setSelectedSourceId(sourceId)
     }
+
+    const openSourceMenu = () => {
+        if (sources.length === 0 || isLoadingSources) return
+
+        const currentIndex = sources.findIndex(
+            source => source.id === selectedSourceId
+        )
+
+        savedNavigationStateRef.current = navigation.captureState()
+
+        navigation.suppress()
+
+        sourceMenuOpenRef.current = true
+
+        setSourceMenuIndex(currentIndex >= 0 ? currentIndex : 0)
+        setIsSourceMenuOpen(true)
+        setShowControls(true)
+
+        if (controlsTimerRef.current) {
+            clearTimeout(controlsTimerRef.current)
+        }
+
+        window.dispatchEvent(
+            new CustomEvent("drmovies:source-menu-state", {
+                detail: { open: true },
+            })
+        )
+    }
+
+    const closeSourceMenu = () => {
+        if (!sourceMenuOpenRef.current) return
+
+        sourceMenuOpenRef.current = false
+        setIsSourceMenuOpen(false)
+
+        window.dispatchEvent(
+            new CustomEvent("drmovies:source-menu-state", {
+                detail: { open: false },
+            })
+        )
+
+        navigation.resume()
+
+        if (savedNavigationStateRef.current) {
+            navigation.restoreState(savedNavigationStateRef.current)
+            savedNavigationStateRef.current = null
+        }
+
+        resetControlsTimer()
+    }
+
+    const confirmSourceSelection = () => {
+        const source = sources[sourceMenuIndex]
+
+        if (!source) return
+
+        closeSourceMenu()
+        changeSource(source.id)
+    }
+
+    useEffect(() => {
+        const handleExternalBack = () => {
+            closeSourceMenu()
+        }
+
+        window.addEventListener(
+            "drmovies:source-menu-back",
+            handleExternalBack
+        )
+
+        return () => {
+            window.removeEventListener(
+                "drmovies:source-menu-back",
+                handleExternalBack
+            )
+        }
+    }, [])
 
     const togglePlay = async () => {
         const video = videoRef.current
@@ -549,7 +665,7 @@ export const MoviePlayer = ({
     }
 
     const toggleFullscreen = async () => {
-        const container = videoRef.current?.parentElement
+        const container = playerRef.current
 
         if (!container) return
 
@@ -587,15 +703,69 @@ export const MoviePlayer = ({
         }
 
         controlsTimerRef.current = setTimeout(() => {
-            if (isPlaying) {
+            if (isPlaying && !sourceMenuOpenRef.current) {
                 setShowControls(false)
             }
         }, 3000)
     }
 
+    useEffect(() => {
+        const handleSourceMenuKeyDown = (event: KeyboardEvent) => {
+            if (!sourceMenuOpenRef.current) return
+
+            const handledKeys = [
+                "ArrowUp",
+                "ArrowDown",
+                "Enter",
+                "Escape",
+            ]
+
+            if (!handledKeys.includes(event.key)) return
+
+            event.preventDefault()
+            event.stopPropagation()
+            event.stopImmediatePropagation()
+
+            if (event.key === "ArrowDown") {
+                setSourceMenuIndex(index =>
+                    Math.min(index + 1, sources.length - 1)
+                )
+            }
+
+            if (event.key === "ArrowUp") {
+                setSourceMenuIndex(index =>
+                    Math.max(index - 1, 0)
+                )
+            }
+
+            if (event.key === "Enter") {
+                confirmSourceSelection()
+            }
+
+            if (event.key === "Escape") {
+                closeSourceMenu()
+            }
+        }
+
+        window.addEventListener(
+            "keydown",
+            handleSourceMenuKeyDown,
+            true
+        )
+
+        return () => {
+            window.removeEventListener(
+                "keydown",
+                handleSourceMenuKeyDown,
+                true
+            )
+        }
+    }, [sources, sourceMenuIndex, selectedSourceId])
+
     return (
         <div className={styles.container}>
             <div
+                ref={playerRef}
                 className={styles.player}
                 onMouseMove={resetControlsTimer}
                 onMouseDown={resetControlsTimer}
@@ -606,7 +776,20 @@ export const MoviePlayer = ({
                     ref={videoRef}
                     className={styles.video}
                     playsInline
+                    style={{
+                        display: isIframeSource ? "none" : "block",
+                    }}
                 />
+
+                {isIframeSource && selectedSource?.embedUrl && (
+                    <iframe
+                        className={styles.embedFrame}
+                        src={selectedSource.embedUrl}
+                        title={`Reproductor de ${title}`}
+                        allow="autoplay; fullscreen; picture-in-picture"
+                        allowFullScreen
+                    />
+                )}
 
                 {(isLoading || isLoadingSources) && !error && active && (
                     <div className={styles.loading}>
@@ -635,105 +818,160 @@ export const MoviePlayer = ({
                         }`}
                         focusClassName="tv-focused-hero"
                     >
-                        <button
-                            className={styles.control}
-                            onClick={togglePlay}
-                            data-tv-focusable
-                            disabled={!streamUrl}
-                        >
-                            <i
-                                className={
-                                    isPlaying
-                                        ? "bi bi-pause-fill"
-                                        : "bi bi-play-fill"
-                                }
-                            ></i>
-                        </button>
-
-                        <button
-                            className={styles.control}
-                            onClick={() => seek(-10)}
-                            data-tv-focusable
-                        >
-                            <i className="bi bi-arrow-counterclockwise"></i>
-                        </button>
-
-                        <button
-                            className={styles.control}
-                            onClick={() => seek(10)}
-                            data-tv-focusable
-                        >
-                            <i className="bi bi-arrow-clockwise"></i>
-                        </button>
-
-                        <select
-                            className={styles.sourceSelector}
-                            value={selectedSourceId}
-                            onChange={event =>
-                                changeSource(event.target.value)
-                            }
-                            disabled={
-                                isLoadingSources ||
-                                sources.length === 0
-                            }
-                            aria-label="Seleccionar calidad y proveedor"
-                            data-tv-focusable
-                        >
-                            {sources.map(source => (
-                                <option
-                                    key={source.id}
-                                    value={source.id}
+                        {!isIframeSource && (
+                            <>
+                                <button
+                                    className={styles.control}
+                                    onClick={togglePlay}
+                                    data-tv-focusable
+                                    disabled={!streamUrl}
                                 >
-                                    {source.quality} · {source.pluginName} · {source.language}
-                                </option>
-                            ))}
-                        </select>
+                                    <i
+                                        className={
+                                            isPlaying
+                                                ? "bi bi-pause-fill"
+                                                : "bi bi-play-fill"
+                                        }
+                                    ></i>
+                                </button>
 
-                        <span className={styles.time}>
-                            {formatTime(currentTime)}
-                        </span>
+                                <button
+                                    className={styles.control}
+                                    onClick={() => seek(-10)}
+                                    data-tv-focusable
+                                >
+                                    <i className="bi bi-arrow-counterclockwise"></i>
+                                </button>
 
-                        <input
-                            className={styles.progress}
-                            type="range"
-                            min="0"
-                            max={duration || 0}
-                            step="0.1"
-                            value={currentTime}
-                            onChange={handleProgress}
-                            data-tv-focusable
-                        />
-
-                        <span className={styles.time}>
-                            {formatTime(duration)}
-                        </span>
-
-                        <i className="bi bi-volume-up"></i>
-
-                        <input
-                            className={styles.volume}
-                            type="range"
-                            min="0"
-                            max="1"
-                            step="0.01"
-                            value={volume}
-                            onChange={handleVolume}
-                            data-tv-focusable
-                        />
+                                <button
+                                    className={styles.control}
+                                    onClick={() => seek(10)}
+                                    data-tv-focusable
+                                >
+                                    <i className="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </>
+                        )}
 
                         <button
-                            className={styles.control}
-                            onClick={toggleFullscreen}
+                            type="button"
+                            className={styles.sourceSelector}
+                            onClick={() => {
+                                if (isSourceMenuOpen) {
+                                    closeSourceMenu()
+                                } else {
+                                    openSourceMenu()
+                                }
+                            }}
+                            disabled={isLoadingSources || sources.length === 0}
+                            aria-label="Seleccionar calidad y proveedor"
+                            aria-expanded={isSourceMenuOpen}
                             data-tv-focusable
                         >
-                            <i
-                                className={
-                                    isFullscreen
-                                        ? "bi bi-fullscreen-exit"
-                                        : "bi bi-fullscreen"
-                                }
-                            ></i>
+                            <i className="bi bi-sliders"></i>
+                            {" "}
+                            {selectedSource
+                                ? `${selectedSource.quality} · ${selectedSource.pluginName}`
+                                : "Servidores"}
+                            <i className="bi bi-chevron-down"></i>
                         </button>
+
+                        {isSourceMenuOpen && (
+                            <div
+                                className={styles.sourceMenu}
+                                role="listbox"
+                                aria-label="Fuentes disponibles"
+                            >
+                                <div className={styles.sourceMenuTitle}>
+                                    Elegir servidor y calidad
+                                </div>
+
+                                {sources.map((source, index) => (
+                                    <button
+                                        key={source.id}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={source.id === selectedSourceId}
+                                        className={`${styles.sourceOption} ${
+                                            index === sourceMenuIndex
+                                                ? styles.sourceOptionFocused
+                                                : ""
+                                        }`}
+                                        onMouseEnter={() => setSourceMenuIndex(index)}
+                                        onClick={() => {
+                                            setSourceMenuIndex(index)
+                                            closeSourceMenu()
+                                            changeSource(source.id)
+                                        }}
+                                    >
+                                        <span>
+                                            {source.quality} · {source.pluginName}
+                                            <small>
+                                                {source.language} · {source.format}
+                                            </small>
+                                        </span>
+
+                                        {source.id === selectedSourceId && (
+                                            <i className="bi bi-check-circle-fill"></i>
+                                        )}
+                                    </button>
+                                ))}
+
+                                <div className={styles.sourceMenuHint}>
+                                    ↑ ↓ Navegar · OK Seleccionar · Atrás Cerrar
+                                </div>
+                            </div>
+                        )}
+
+                        {!isIframeSource && (
+                            <>
+                                <span className={styles.time}>
+                                    {formatTime(currentTime)}
+                                </span>
+
+                                <input
+                                    className={styles.progress}
+                                    type="range"
+                                    min="0"
+                                    max={duration || 0}
+                                    step="0.1"
+                                    value={currentTime}
+                                    onChange={handleProgress}
+                                    data-tv-focusable
+                                />
+
+                                <span className={styles.time}>
+                                    {formatTime(duration)}
+                                </span>
+
+                                <i className="bi bi-volume-up"></i>
+
+                                <input
+                                    className={styles.volume}
+                                    type="range"
+                                    min="0"
+                                    max="1"
+                                    step="0.01"
+                                    value={volume}
+                                    onChange={handleVolume}
+                                    data-tv-focusable
+                                />
+
+                                <button
+                                    className={styles.control}
+                                    onClick={toggleFullscreen}
+                                    data-tv-focusable
+                                >
+                                    <i
+                                        className={
+                                            isFullscreen
+                                                ? "bi bi-fullscreen-exit"
+                                                : "bi bi-fullscreen"
+                                        }
+                                    ></i>
+                                </button>
+                            </>
+                        )}
                     </TvRegion>
                 )}
             </div>

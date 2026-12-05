@@ -74,6 +74,11 @@ export async function discoverMovieSources(tmdbId) {
                 };
 
             } catch (error) {
+                console.error(`[PLUGIN ERROR] ${plugin.id}:`, {
+                    code: error?.code ?? null,
+                    message: error?.message ?? String(error),
+                });
+            
                 return {
                     pluginId: plugin.id,
                     pluginName: plugin.name,
@@ -92,3 +97,5 @@ export async function discoverMovieSources(tmdbId) {
 
     return results;
 }
+
+
