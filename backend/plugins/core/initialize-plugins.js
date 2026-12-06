@@ -55,8 +55,8 @@ import { demoAlphaPlugin } from "../providers/demo-alpha.plugin.js";
 import { demoBetaPlugin } from "../providers/demo-beta.plugin.js";
 import { eclipsiaPlugin } from "../providers/eclipsia.plugin.js";
 import { embed69Plugin } from "../providers/embed69.plugin.js";
-import { plaviohdPlugin } from "../providers/plaviohd.plugin.js";
-import { testVideoPlugin } from "../providers/test-video.plugin.js";
+//import { plaviohdPlugin } from "../providers/plaviohd.plugin.js";
+//import { testVideoPlugin } from "../providers/test-video.plugin.js";
 import { laMoviePlugin } from "../providers/lamovie.plugin.js";
 import { cuevanaProPlugin } from "../providers/cuevanapro.plugin.js";
 import { deepflixPlugin } from "../providers/deepflix.plugin.js";
@@ -67,12 +67,12 @@ let initialized = false;
 export function initializeMoviePlugins() {
     if (initialized) return;
 
-    registerPlugin(testVideoPlugin);
-    registerPlugin(demoAlphaPlugin);
-    registerPlugin(demoBetaPlugin);
+//    registerPlugin(testVideoPlugin);
+//    registerPlugin(demoAlphaPlugin);
+//    registerPlugin(demoBetaPlugin);
     registerPlugin(eclipsiaPlugin);
     registerPlugin(embed69Plugin);
-    registerPlugin(plaviohdPlugin);
+//    registerPlugin(plaviohdPlugin);
     registerPlugin(laMoviePlugin);
     registerPlugin(cuevanaProPlugin);
     registerPlugin(deepflixPlugin)
