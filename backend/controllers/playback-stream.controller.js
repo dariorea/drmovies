@@ -1,3 +1,4 @@
+
 import { isIP } from "node:net";
 import https from "node:https";
 import http from "node:http";
@@ -79,7 +80,6 @@ async function validateTarget(rawUrl) {
         address: addresses[0],
     };
 }
-
 
 
 function getUpstreamHeaders(req, source, currentUrl, previousOrigin) {
@@ -193,8 +193,6 @@ async function requestUpstream(
 ) {
     const { url, address } = await validateTarget(rawUrl);
 
-    
-
     const isDeepFlixHttpHost =
         source.pluginId === "deepflix" &&
         url.hostname === "yuwc.swzablvpm.com";
@@ -220,6 +218,7 @@ async function requestUpstream(
         address,
         previousOrigin
     );
+
     console.log("[STREAM UPSTREAM]", {
         provider: source.provider,
         pluginId: source.pluginId,
@@ -290,6 +289,7 @@ function setUpstreamHeaders(res, upstreamResponse) {
     }
 }
 
+
 function isInvalidHlsResourceContentType(contentType) {
     const type = String(contentType ?? "")
         .split(";")[0]
@@ -298,12 +298,10 @@ function isInvalidHlsResourceContentType(contentType) {
 
     if (!type) return false;
 
-    // Una imagen no es un segmento de video o audio.
     if (type.startsWith("image/")) {
         return true;
     }
 
-    // Rechazamos respuestas HTML y errores textuales.
     if (
         type === "text/html" ||
         type === "text/plain"
@@ -311,7 +309,6 @@ function isInvalidHlsResourceContentType(contentType) {
         return true;
     }
 
-    // Rechazamos respuestas de error estructuradas.
     return [
         "application/json",
         "application/problem+json",
@@ -321,59 +318,151 @@ function isInvalidHlsResourceContentType(contentType) {
     ].includes(type);
 }
 
+
 function buildResourceUrl(sessionId, resourceId) {
     return `/api/playback/sessions/${encodeURIComponent(sessionId)}/resources/${encodeURIComponent(resourceId)}`;
 }
+
+
+// Detecta exclusivamente imágenes publicitarias de TikTok.
+function isTikTokAdImage(rawUrl) {
+    try {
+        const url = new URL(rawUrl);
+
+        const hostname = url.hostname
+            .toLowerCase()
+            .replace(/\.$/, "");
+
+        const isTikTokHost =
+            hostname === "tiktokcdn.com" ||
+            hostname.endsWith(".tiktokcdn.com");
+
+        const pathname = url.pathname.toLowerCase();
+
+        const isAdImage =
+            pathname.includes("/ad-site-") &&
+            pathname.endsWith(".image");
+
+        return isTikTokHost && isAdImage;
+
+    } catch {
+        return false;
+    }
+}
+
+
+function registerManifestResource(sessionId, resourceUrl, context) {
+    const resourceId = registerHlsResource(
+        sessionId,
+        resourceUrl
+    );
+
+    const parsedUrl = new URL(resourceUrl);
+
+    if (
+        parsedUrl.hostname === "tiktokcdn.com" ||
+        parsedUrl.hostname.endsWith(".tiktokcdn.com")
+    ) {
+        console.warn("[HLS AD RESOURCE DETECTED]", {
+            resourceId,
+            hostname: parsedUrl.hostname,
+            context,
+            url: resourceUrl,
+        });
+    }
+
+    return resourceId;
+}
+
 
 function rewriteManifest(manifest, sessionId, baseUrl) {
     if (!manifest.trimStart().startsWith("#EXTM3U")) {
         throw new Error("INVALID_HLS_MANIFEST");
     }
 
-    return manifest
-        .split(/\r?\n/)
-        .map(line => {
-            const trimmed = line.trim();
+    const lines = manifest.split(/\r?\n/);
+    const rewrittenLines = [];
 
-            if (!trimmed) return line;
+    let skippedAdResources = 0;
 
-            // Reescribe URI="..." dentro de etiquetas HLS:
-            // EXT-X-KEY, EXT-X-MAP, EXT-X-MEDIA,
-            // EXT-X-I-FRAME-STREAM-INF, EXT-X-PART, etc.
-            if (trimmed.startsWith("#")) {
-                return line.replace(
-                    /\bURI="([^"]+)"/g,
-                    (_match, reference) => {
-                        const resourceUrl = new URL(
-                            reference,
-                            baseUrl
-                        ).toString();
+    for (const line of lines) {
+        const trimmed = line.trim();
 
-                        const resourceId = registerHlsResource(
-                            sessionId,
-                            resourceUrl
-                        );
+        if (!trimmed) {
+            rewrittenLines.push(line);
+            continue;
+        }
 
-                        return `URI="${buildResourceUrl(sessionId, resourceId)}"`;
-                    }
-                );
-            }
+        if (trimmed.startsWith("#")) {
+            const rewrittenLine = line.replace(
+                /\bURI="([^"]+)"/g,
+                (_match, reference) => {
+                    const resourceUrl = new URL(
+                        reference,
+                        baseUrl
+                    ).toString();
 
-            // Reescribe las URI de sublistas y segmentos.
-            const resourceUrl = new URL(
-                trimmed,
-                baseUrl
-            ).toString();
+                    const resourceId = registerManifestResource(
+                        sessionId,
+                        resourceUrl,
+                        "URI_ATTRIBUTE"
+                    );
 
-            const resourceId = registerHlsResource(
-                sessionId,
-                resourceUrl
+                    return `URI="${buildResourceUrl(sessionId, resourceId)}"`;
+                }
             );
 
-            return buildResourceUrl(sessionId, resourceId);
-        })
-        .join("\n");
+            rewrittenLines.push(rewrittenLine);
+            continue;
+        }
+
+        const resourceUrl = new URL(
+            trimmed,
+            baseUrl
+        ).toString();
+
+        if (isTikTokAdImage(resourceUrl)) {
+            skippedAdResources++;
+
+            const previousLine =
+                rewrittenLines[rewrittenLines.length - 1];
+
+            if (
+                previousLine &&
+                previousLine.trim().startsWith("#EXTINF:")
+            ) {
+                rewrittenLines.pop();
+            }
+
+            console.warn("[HLS AD RESOURCE SKIPPED]", {
+                hostname: new URL(resourceUrl).hostname,
+                context: "SEGMENT_OR_PLAYLIST",
+            });
+
+            continue;
+        }
+
+        const resourceId = registerManifestResource(
+            sessionId,
+            resourceUrl,
+            "SEGMENT_OR_PLAYLIST"
+        );
+
+        rewrittenLines.push(
+            buildResourceUrl(sessionId, resourceId)
+        );
+    }
+
+    if (skippedAdResources > 0) {
+        console.warn("[HLS AD FILTER SUMMARY]", {
+            skippedAdResources,
+            sessionId,
+        });
+    }
+
+    return rewrittenLines.join("\n");
 }
+
 
 async function readManifest(response) {
     const chunks = [];
@@ -392,6 +481,7 @@ async function readManifest(response) {
 
     return Buffer.concat(chunks).toString("utf8");
 }
+
 
 function sendBinaryResponse(req, res, result) {
     const upstreamResponse = result.response;
@@ -437,6 +527,7 @@ function sendBinaryResponse(req, res, result) {
 async function sendHlsManifestResult(
     req,
     res,
+    source,
     sessionId,
     result
 ) {
@@ -451,15 +542,28 @@ async function sendHlsManifestResult(
 
     if (req.method === "HEAD") {
         upstreamResponse.resume();
+
         res.status(upstreamResponse.statusCode);
         res.setHeader(
             "Content-Type",
             "application/vnd.apple.mpegurl"
         );
+
         return res.end();
     }
 
     const manifest = await readManifest(upstreamResponse);
+
+    // Registro temporal del manifiesto ORIGINAL de Cuevana Pro.
+    if (source.pluginId === "cuevanapro") {
+        console.log("[CUEVANA RAW HLS MANIFEST]", {
+            url: result.url,
+            sessionId,
+            length: manifest.length,
+            lines: manifest.split(/\r?\n/).length,
+            manifest: manifest.slice(0, 12000),
+        });
+    }
 
     const rewrittenManifest = rewriteManifest(
         manifest,
@@ -480,6 +584,7 @@ async function sendHlsManifestResult(
     return res.end(body);
 }
 
+
 async function sendHlsManifest(req, res, source, sessionId, rawUrl) {
     const result = await requestUpstream(
         req,
@@ -490,6 +595,7 @@ async function sendHlsManifest(req, res, source, sessionId, rawUrl) {
     return sendHlsManifestResult(
         req,
         res,
+        source,
         sessionId,
         result
     );
@@ -510,7 +616,7 @@ export async function streamPlayback(req, res) {
                 error: "La fuente no está disponible",
             });
         }
-        
+
         if (
             source.requiresProxy === true &&
             !["file", "hls"].includes(source.deliveryType)
@@ -535,6 +641,7 @@ export async function streamPlayback(req, res) {
             source,
             source.url
         );
+
         console.log("[PLAYBACK FINAL]", {
             provider: source.provider,
             pluginId: source.pluginId,
@@ -579,7 +686,7 @@ export async function streamHlsResource(req, res) {
                 error: "La fuente no está disponible",
             });
         }
-        
+
         if (
             source.requiresProxy === true &&
             source.deliveryType !== "hls"
@@ -616,40 +723,41 @@ export async function streamHlsResource(req, res) {
             /\.m3u8?($|\?)/i.test(resource.url) ||
             contentType.includes("mpegurl");
 
-            if (isManifest) {
-                return await sendHlsManifestResult(
-                    req,
-                    res,
-                    session.id,
-                    result
-                );
-            }
-    
-            // No permitimos que imágenes o páginas de error
-            // se entreguen como segmentos multimedia.
-            if (
-                isInvalidHlsResourceContentType(contentType)
-            ) {
-                console.warn(
-                    "[HLS RESOURCE] Recurso multimedia inválido:",
-                    {
-                        provider: source.provider,
-                        pluginId: source.pluginId,
-                        hostname: new URL(resource.url).hostname,
-                        contentType,
-                        status: result.response.statusCode,
-                    }
-                );
-    
-                result.response.destroy();
-                result.request.destroy();
-    
-                return res.status(502).json({
-                    error: "El proveedor devolvió un recurso que no es un segmento multimedia",
-                });
-            }
-    
-            return sendBinaryResponse(req, res, result);
+        if (isManifest) {
+            return await sendHlsManifestResult(
+                req,
+                res,
+                source,
+                session.id,
+                result
+            );
+        }
+
+        if (
+            isInvalidHlsResourceContentType(contentType)
+        ) {
+            console.warn(
+                "[HLS RESOURCE] Recurso multimedia inválido:",
+                {
+                    resourceId: req.params.resourceId,
+                    provider: source.provider,
+                    pluginId: source.pluginId,
+                    hostname: new URL(resource.url).hostname,
+                    contentType,
+                    status: result.response.statusCode,
+                    url: resource.url,
+                }
+            );
+
+            result.response.destroy();
+            result.request.destroy();
+
+            return res.status(502).json({
+                error: "El proveedor devolvió un recurso que no es un segmento multimedia",
+            });
+        }
+
+        return sendBinaryResponse(req, res, result);
 
     } catch (error) {
         console.error("Error en recurso HLS:", {
@@ -671,40 +779,3 @@ export async function streamHlsResource(req, res) {
     }
 }
 
-
-//curl -sS \
-//  http://localhost:3000/api/movies/sources/100402
-//
-//curl -sS http://localhost:3000/api/movies/969681/sources
-
-//curl -sS -X POST \
-//   http://localhost:3000/api/playback/sessions \
-//   -H "Content-Type: application/json" \
-//   -d '{
-//     "tmdbId": "762441",
-//     "sourceId": "8921c21e-5953-4b4f-8474-d9648b2788f0"
-//   }' | python3 -m json.tool
-//
-//
-//   curl -sS \
-//   -D /tmp/deepflix-headers.txt \
-//   -o /tmp/deepflix-body.mp4 \
-//   -w "\nHTTP: %{http_code}\nTamaño: %{size_download} bytes\nTipo: %{content_type}\n" \
-//   -H "Range: bytes=0-1023" \
-//   "http://localhost:3000/api/playback/sessions/4762f336-6df6-4ffd-9671-46d7bbaf061a/stream"
-
-
-
-//ffprobe -v error \
-//  -rw_timeout 20000000 \
-//  -show_entries stream=index,codec_type,codec_name,profile,pix_fmt,width,height,level,color_transfer,sample_rate,channels \
-//  -of json \
-//  "http://localhost:3000/api/playback/sessions/8bacef03-7293-40bf-9325-7c985bda3c0a/stream"
-
-//f4a97818-b84c-4b7f-85b6-dba19a5ab69f
-//
-//ffprobe -v error \
-//  -rw_timeout 20000000 \
-//  -show_entries stream=index,codec_type,codec_name,profile,pix_fmt,width,height,level,color_transfer,sample_rate,channels \
-//  -of json \
-//  "http://localhost:3000/api/playback/sessions/f4a97818-b84c-4b7f-85b6-dba19a5ab69f/stream"

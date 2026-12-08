@@ -273,6 +273,75 @@ async function fetchPage(value, referer, signal, request = requestText) {
     return null;
 }
 
+function isImageResourceUrl(rawUrl, baseUrl) {
+    try {
+        const url = new URL(rawUrl, baseUrl);
+        const hostname = url.hostname.toLowerCase();
+        const pathname = url.pathname.toLowerCase();
+
+        // TikTok CDN utilizado por las playlists publicitarias detectadas.
+        if (
+            /(^|\.)tiktokcdn\.com$/.test(hostname) &&
+            (
+                pathname.includes("/ad-site-") ||
+                pathname.includes(".image")
+            )
+        ) {
+            return true;
+        }
+
+        // Otros recursos que claramente son imágenes.
+        return /\.(?:avif|gif|jpe?g|png|webp|bmp)(?:$|\/)/i.test(pathname);
+    } catch {
+        return true;
+    }
+}
+
+function hasPlayableHlsContent(body, playlistUrl) {
+    if (typeof body !== "string") return false;
+
+    const lines = body
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+    if (!lines.length || lines[0] !== "#EXTM3U") {
+        return false;
+    }
+
+    let expectsVariant = false;
+    let expectsSegment = false;
+
+    for (const line of lines) {
+        if (line.startsWith("#EXT-X-STREAM-INF:")) {
+            expectsVariant = true;
+            continue;
+        }
+
+        if (line.startsWith("#EXTINF:")) {
+            expectsSegment = true;
+            continue;
+        }
+
+        if (line.startsWith("#")) {
+            continue;
+        }
+
+        // Una URI solo cuenta si corresponde a una variante
+        // o a un segmento y no es una imagen publicitaria.
+        if (expectsVariant || expectsSegment) {
+            if (!isImageResourceUrl(line, playlistUrl)) {
+                return true;
+            }
+
+            expectsVariant = false;
+            expectsSegment = false;
+        }
+    }
+
+    return false;
+}
+
 async function askPlaylist(value, referer, signal, request = requestText) {
     try {
         const response = await request(value, {
@@ -285,24 +354,16 @@ async function askPlaylist(value, referer, signal, request = requestText) {
             },
         });
 
-        if (response.statusCode >= 500) {
-            return FAILING;
-        }
-
-        if (response.statusCode >= 400) {
-            return REFUSED;
-        }
+        if (response.statusCode >= 500) return FAILING;
+        if (response.statusCode >= 400) return REFUSED;
 
         if (response.statusCode < 200 || response.statusCode >= 300) {
             return false;
         }
 
-        return /#EXTM3U/.test(response.body.slice(0, 200));
+        return hasPlayableHlsContent(response.body, value);
     } catch (error) {
-        if (
-            error?.code === "RESOLVER_ABORTED" ||
-            signal?.aborted
-        ) {
+        if (error?.code === "RESOLVER_ABORTED" || signal?.aborted) {
             throw error;
         }
 

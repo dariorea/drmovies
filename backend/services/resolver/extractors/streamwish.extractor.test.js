@@ -271,20 +271,82 @@ test("probeMasters clasifica respuestas HTTP", async (t) => {
         assert.equal(result.hasWorking, false);
     });
 
-    await t.test("reconoce una playlist HLS válida", async () => {
+    await t.test("reconoce una playlist HLS con segmentos reales", async () => {
+        const playlistUrl = "https://cdn.example.com/master.m3u8";
+
+        const request = async () => ({
+            statusCode: 200,
+            body: [
+                "#EXTM3U",
+                "#EXT-X-VERSION:3",
+                "#EXT-X-TARGETDURATION:10",
+                "#EXTINF:10.0,",
+                "https://cdn.example.com/segment-001",
+                "#EXT-X-ENDLIST",
+            ].join("\n"),
+            headers: {},
+        });
+
         const result = await probeMasters(
-            urls,
-            "https://vidhide.com/embed/test",
+            [playlistUrl],
+            "https://streamwish.to/e/test123",
             undefined,
-            async () => ({
-                statusCode: 200,
-                body: "#EXTM3U\n#EXT-X-VERSION:3",
-            }),
+            request,
         );
 
         assert.equal(result.hasWorking, true);
-        assert.equal(result.refused, false);
-        assert.equal(result.failing, false);
+    });
+
+    await t.test("rechaza una playlist formada únicamente por imágenes publicitarias de TikTok", async () => {
+        const playlistUrl = "https://vibuxer.com/stream/test/index.m3u8";
+
+        const request = async () => ({
+            statusCode: 200,
+            body: [
+                "#EXTM3U",
+                "#EXT-X-VERSION:3",
+                "#EXT-X-TARGETDURATION:15",
+                "#EXTINF:15.0,",
+                "https://p19-ad-site-sign-sg.tiktokcdn.com/ad-site-test.image",
+                "#EXTINF:15.0,",
+                "https://p16-ad-site-sign-sg.tiktokcdn.com/ad-site-test.image",
+                "#EXT-X-ENDLIST",
+            ].join("\n"),
+            headers: {},
+        });
+
+        const result = await probeMasters(
+            [playlistUrl],
+            "https://streamwish.to/e/test123",
+            undefined,
+            request,
+        );
+
+        assert.equal(result.hasWorking, false);
+    });
+
+    await t.test("reconoce un master HLS con una variante reproducible", async () => {
+        const playlistUrl = "https://cdn.example.com/master.m3u8";
+
+        const request = async () => ({
+            statusCode: 200,
+            body: [
+                "#EXTM3U",
+                "#EXT-X-VERSION:3",
+                "#EXT-X-STREAM-INF:BANDWIDTH=1500000,RESOLUTION=1280x720",
+                "https://cdn.example.com/720p/index.m3u8",
+            ].join("\n"),
+            headers: {},
+        });
+
+        const result = await probeMasters(
+            [playlistUrl],
+            "https://streamwish.to/e/test123",
+            undefined,
+            request,
+        );
+
+        assert.equal(result.hasWorking, true);
     });
 });
 
@@ -321,8 +383,15 @@ test("tryPage clasifica embeds y playlists", async (t) => {
             return {
                 statusCode: playlistStatus,
                 body: playlistStatus === 200
-                    ? "#EXTM3U\n#EXT-X-VERSION:3"
-                    : "",
+                ? [
+                    "#EXTM3U",
+                    "#EXT-X-VERSION:3",
+                    "#EXT-X-TARGETDURATION:10",
+                    "#EXTINF:10.0,",
+                    "https://cdn.example.com/segment-001",
+                    "#EXT-X-ENDLIST",
+                ].join("\n")
+                : "",
                 headers: {},
             };
         };
@@ -426,7 +495,14 @@ test("resolve continúa probando mirrors y clasifica el resultado final", async 
             if (url === playlistUrl) {
                 return {
                     statusCode: 200,
-                    body: "#EXTM3U\n#EXT-X-VERSION:3",
+                    body: [
+                        "#EXTM3U",
+                        "#EXT-X-VERSION:3",
+                        "#EXT-X-TARGETDURATION:10",
+                        "#EXTINF:10.0,",
+                        "https://cdn.example.com/segment-001",
+                        "#EXT-X-ENDLIST",
+                    ].join("\n"),
                     headers: {},
                 };
             }

@@ -417,6 +417,7 @@ const candidates = exactMatches.length
             checkAbort(signal);
 
             const servers = parseServers(movieHtml);
+            console.log("[CUEVANA SERVERS DETECTED]", servers);
             const sources = [];
             const seen = new Set();
 
@@ -459,6 +460,13 @@ const candidates = exactMatches.length
                 checkAbort(signal);
 
                 const rawEmbed = parsePlayer(playerHtml);
+                console.log("[CUEVANA PLAYER EMBED]", {
+                    language,
+                    quality: server.quality,
+                    host: server.host,
+                    playerUrl: playerUrl.href,
+                    rawEmbed,
+                });
                 if (!rawEmbed) continue;
 
                 const embed = normalizeEmbed(rawEmbed);
