@@ -76,4 +76,6 @@ export function decode(index, key) {
 
 console.log('Tabla:', table.length);
 console.log('Rotaciones: 266');
-console.log('Prueba:', decode(355, 'VfWE'));
+const result = decode(355, 'VfWE');
+console.log('Resultado original:', result);
+console.log('parseInt:', parseInt(result, 10));
