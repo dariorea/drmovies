@@ -7,6 +7,10 @@ import {
     unpack,
 } from "../packer-unpack.service.js";
 
+import {
+    resolveVsembedPage,
+} from "../vsembed-tracking.service.js";
+
 const UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36";
 
@@ -263,6 +267,7 @@ async function fetchPage(value, referer, signal, request = requestText) {
         if (!inFamily(nextUrl, originalHost)) {
             return {
                 moved: true,
+                redirectUrl: nextUrl,
                 statusCode: response.statusCode,
             };
         }
@@ -428,7 +433,13 @@ async function tryPage(value, signal, request = requestText, unpacker = unpack,)
     try {
         const response = await fetchPage(value, undefined, signal, request);
         if (!response) return null;
-        if (response.moved) return "moved";
+        if (response.moved) {
+            const vsembed = await resolveVsembedPage(response.redirectUrl, {
+                signal,
+                request,
+            });
+            return vsembed?.streams?.length ? vsembed : "moved";
+        }
 
         const html = response.body;
         const pageUrl = response.url;
