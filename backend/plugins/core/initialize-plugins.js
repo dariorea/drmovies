@@ -59,7 +59,7 @@ import { plaviohdPlugin } from "../providers/plaviohd.plugin.js";
 import { testVideoPlugin } from "../providers/test-video.plugin.js";
 import { laMoviePlugin } from "../providers/lamovie.plugin.js";
 import { cuevanaProPlugin } from "../providers/cuevanapro.plugin.js";
-import { deepflixPlugin } from "../providers/deepflix.plugin.js";
+//import { deepflixPlugin } from "../providers/deepflix.plugin.js";
 
 
 let initialized = false;
@@ -75,7 +75,7 @@ export function initializeMoviePlugins() {
     registerPlugin(plaviohdPlugin);
     registerPlugin(laMoviePlugin);
     registerPlugin(cuevanaProPlugin);
-    registerPlugin(deepflixPlugin)
+   // registerPlugin(deepflixPlugin)
 
     initialized = true;
 

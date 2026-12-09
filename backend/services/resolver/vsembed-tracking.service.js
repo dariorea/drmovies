@@ -82,24 +82,44 @@ function isVsembedPage(value) {
     }
 }
 
+
+
 function isAllowedStreamUrl(value) {
     try {
         const url = new URL(value);
+
         const host = url.hostname.toLowerCase();
+        const labels = host.split(".");
+        
+        const validHostname =
+            host.length <= 253 &&
+            labels.length >= 2 &&
+            labels.every((label) =>
+                label.length >= 1 &&
+                label.length <= 63 &&
+                /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)
+            );
+
         return (
             url.protocol === "https:" &&
             !url.username &&
             !url.password &&
             !url.port &&
-            (
-                host === "hyperlinkvault.online" ||
-                host.endsWith(".hyperlinkvault.online")
-            )
+            validHostname &&
+            !/^\d+(?:\.\d+){3}$/.test(host) &&
+            !host.endsWith(".localhost") &&
+            !host.endsWith(".local") &&
+            !host.endsWith(".internal")
         );
     } catch {
         return false;
     }
 }
+
+
+
+
+
 
 function hasVideoVariant(body, baseUrl) {
     if (typeof body !== "string") return false;
@@ -122,14 +142,8 @@ function hasVideoVariant(body, baseUrl) {
 
         try {
             const variant = new URL(uri, baseUrl);
-            const host = variant.hostname.toLowerCase();
-            if (
-                variant.protocol === "https:" &&
-                (
-                    host === "hyperlinkvault.online" ||
-                    host.endsWith(".hyperlinkvault.online")
-                )
-            ) {
+
+            if (isAllowedStreamUrl(variant.toString())) {
                 return true;
             }
         } catch {
@@ -140,10 +154,12 @@ function hasVideoVariant(body, baseUrl) {
     return false;
 }
 
+
 function qualityFromMaster(body) {
     const match = String(body || "").match(/RESOLUTION=\d+x(\d+)/i);
     return match ? `${match[1]}p` : "Desconocida";
 }
+
 
 export async function resolveVsembedPage(
     pageUrl,
@@ -153,7 +169,17 @@ export async function resolveVsembedPage(
         now = Date.now(),
     } = {},
 ) {
-    if (!isVsembedPage(pageUrl)) return null;
+    let stage = "validate-page";
+
+    const fail = (reason) => {
+        console.warn("[VSEMBED DEBUG]", {
+            stage,
+            reason,
+        });
+        return null;
+    };
+
+    if (!isVsembedPage(pageUrl)) return fail("invalid-page");
 
     if (signal?.aborted) {
         const error = new Error("Resolución cancelada");
@@ -166,7 +192,7 @@ export async function resolveVsembedPage(
         page.pathname.split("/").filter(Boolean).pop() || "",
     );
 
-    if (!id || id.length > 256) return null;
+    if (!id || id.length > 256) return fail("invalid-embed-id");
 
     const encryptedId = encryptVsembedId(id, page.hostname, now);
     const trackingUrl = new URL("/api/stream/tracking", page.origin);
@@ -177,6 +203,8 @@ export async function resolveVsembedPage(
     if (pv) trackingUrl.searchParams.set("pv", pv);
 
     try {
+        stage = "tracking-request";
+
         const tracking = await request(trackingUrl.toString(), {
             timeoutMs: 5000,
             maxBytes: 16 * 1024,
@@ -189,17 +217,27 @@ export async function resolveVsembedPage(
             },
         });
 
-        if (tracking.statusCode < 200 || tracking.statusCode >= 300) {
-            return null;
+        if (
+            tracking.statusCode < 200 ||
+            tracking.statusCode >= 300
+        ) {
+            return fail(`tracking-http-${tracking.statusCode}`);
         }
+
+        stage = "tracking-header";
 
         const encryptedPayload =
             tracking.headers?.["x-tracking"] ??
             tracking.headers?.["X-Tracking"];
 
-        if (typeof encryptedPayload !== "string" || !encryptedPayload) {
-            return null;
+        if (
+            typeof encryptedPayload !== "string" ||
+            !encryptedPayload
+        ) {
+            return fail("missing-x-tracking");
         }
+
+        stage = "decrypt-tracking";
 
         const payload = JSON.parse(
             decryptVsembedTracking(
@@ -209,8 +247,24 @@ export async function resolveVsembedPage(
             ),
         );
 
+        stage = "validate-stream-url";
+
         const streamUrl = payload?.stream?.hls;
-        if (!isAllowedStreamUrl(streamUrl)) return null;
+
+if (!isAllowedStreamUrl(streamUrl)) {
+    let hostname = null;
+
+    try {
+        hostname = new URL(streamUrl).hostname;
+    } catch {
+        // URL inválida.
+    }
+
+    console.warn("[VSEMBED DEBUG] Dominio HLS rechazado:", hostname);
+    return fail("stream-url-rejected");
+}
+
+        stage = "master-playlist-request";
 
         const master = await request(streamUrl, {
             timeoutMs: 5000,
@@ -226,11 +280,21 @@ export async function resolveVsembedPage(
 
         if (
             master.statusCode < 200 ||
-            master.statusCode >= 300 ||
-            !hasVideoVariant(master.body, streamUrl)
+            master.statusCode >= 300
         ) {
-            return null;
+            return fail(`master-http-${master.statusCode}`);
         }
+
+        stage = "validate-master-playlist";
+
+        if (!hasVideoVariant(master.body, streamUrl)) {
+            return fail("invalid-master-playlist");
+        }
+
+        console.info("[VSEMBED DEBUG]", {
+            stage: "success",
+            quality: qualityFromMaster(master.body),
+        });
 
         return {
             streams: [{
@@ -247,10 +311,20 @@ export async function resolveVsembedPage(
             }],
         };
     } catch (error) {
-        if (error?.code === "RESOLVER_ABORTED" || signal?.aborted) {
+        if (
+            error?.code === "RESOLVER_ABORTED" ||
+            signal?.aborted
+        ) {
             throw error;
         }
+
+        console.warn("[VSEMBED DEBUG]", {
+            stage,
+            errorName: error?.name,
+            errorCode: error?.code,
+        });
 
         return null;
     }
 }
+

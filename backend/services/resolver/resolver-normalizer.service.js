@@ -7,25 +7,41 @@ const ALLOWED_HEADERS = {
     "accept-language": "Accept-Language",
 };
 
+
 function normalizeHeaders(headers = [], referer) {
-    if (!Array.isArray(headers) || headers.length > 8) {
+    let entries;
+
+    if (Array.isArray(headers)) {
+        if (headers.length > 8) return null;
+        entries = headers.map((header) => [
+            header?.name,
+            header?.value,
+        ]);
+    } else if (
+        headers &&
+        typeof headers === "object" &&
+        Object.getPrototypeOf(headers) === Object.prototype
+    ) {
+        entries = Object.entries(headers);
+
+        if (entries.length > 8) return null;
+    } else {
         return null;
     }
 
     const result = {};
 
-    for (const header of headers) {
+    for (const [rawName, rawValue] of entries) {
         if (
-            !header ||
-            typeof header.name !== "string" ||
-            typeof header.value !== "string"
+            typeof rawName !== "string" ||
+            typeof rawValue !== "string"
         ) {
             return null;
         }
 
-        const name = header.name.toLowerCase();
+        const name = rawName.toLowerCase();
         const canonicalName = ALLOWED_HEADERS[name];
-        const value = header.value.trim();
+        const value = rawValue.trim();
 
         if (
             !canonicalName ||
@@ -40,13 +56,20 @@ function normalizeHeaders(headers = [], referer) {
     }
 
     if (referer && !result.Referer) {
-        if (typeof referer !== "string") return null;
+        if (
+            typeof referer !== "string" ||
+            referer.length > 2048 ||
+            /[\r\n\0]/.test(referer)
+        ) {
+            return null;
+        }
 
         result.Referer = referer;
     }
 
     return result;
 }
+
 
 function normalizeFormat(kind) {
     const format = String(kind || "").toLowerCase();

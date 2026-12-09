@@ -22,6 +22,7 @@ const REQUEST_TIMEOUT = 20000;
 const MAX_MANIFEST_SIZE = 2 * 1024 * 1024;
 
 const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);
+const cuevanaManifestCounters = new Map();
 
 
 async function validateTarget(rawUrl) {
@@ -351,11 +352,20 @@ function isTikTokAdImage(rawUrl) {
 }
 
 
+
 function registerManifestResource(sessionId, resourceUrl, context) {
     const resourceId = registerHlsResource(
         sessionId,
         resourceUrl
     );
+
+    console.log("[HLS RESOURCE REGISTERED]", {
+        resourceId,
+        context,
+        hostname: new URL(resourceUrl).hostname,
+        pathname: new URL(resourceUrl).pathname,
+        url: resourceUrl,
+    });
 
     const parsedUrl = new URL(resourceUrl);
 
@@ -373,6 +383,7 @@ function registerManifestResource(sessionId, resourceUrl, context) {
 
     return resourceId;
 }
+
 
 
 function rewriteManifest(manifest, sessionId, baseUrl) {
@@ -555,15 +566,29 @@ async function sendHlsManifestResult(
     const manifest = await readManifest(upstreamResponse);
 
     // Registro temporal del manifiesto ORIGINAL de Cuevana Pro.
-    if (source.pluginId === "cuevanapro") {
-        console.log("[CUEVANA RAW HLS MANIFEST]", {
-            url: result.url,
-            sessionId,
-            length: manifest.length,
-            lines: manifest.split(/\r?\n/).length,
-            manifest: manifest.slice(0, 12000),
-        });
-    }
+    // Captura temporal de manifiestos originales de Cuevana Pro.
+if (source.pluginId === "cuevanapro") {
+    const fs = await import("node:fs/promises");
+
+    const manifestNumber =
+        (cuevanaManifestCounters.get(sessionId) ?? 0) + 1;
+
+    cuevanaManifestCounters.set(sessionId, manifestNumber);
+
+    const saved = `/tmp/cuevana-${sessionId}-manifest-${String(manifestNumber).padStart(3, "0")}.m3u8`;
+
+    await fs.writeFile(saved, manifest, "utf8");
+
+    console.log("[CUEVANA RAW HLS MANIFEST]", {
+        sessionId,
+        manifestNumber,
+        length: manifest.length,
+        lines: manifest.split(/\r?\n/).length,
+        saved,
+        upstreamUrl: result.url,
+        contentType: upstreamResponse.headers["content-type"],
+    });
+}
 
     const rewrittenManifest = rewriteManifest(
         manifest,

@@ -1,6 +1,12 @@
 
 import { useEffect, useRef, useState } from "react"
-import Hls from "hls.js"
+import Hls, {
+    type ErrorData,
+    type FragChangedData,
+    type FragLoadEmergencyAbortedData,
+    type FragParsedData,
+    type FragParsingInitSegmentData,
+} from "hls.js"
 import styles from "./moviePlayer.module.css"
 import { TvRegion } from "../TvRegion/TvRegion"
 import { useSpatialNavigation } from "@tv-spatial-navigation/react"
@@ -52,10 +58,9 @@ export const MoviePlayer = ({
     title,
     active,
 }: MoviePlayerProps) => {
-
     const videoRef = useRef<HTMLVideoElement | null>(null)
     const playerRef = useRef<HTMLDivElement | null>(null)
-
+    const hlsRef = useRef<Hls | null>(null)
     const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
     const pendingSeekRef = useRef(0)
@@ -86,6 +91,8 @@ export const MoviePlayer = ({
         selectedSource?.deliveryType === "iframe" &&
         typeof selectedSource.embedUrl === "string"
 
+        const isCuevanaSource =
+        selectedSource?.pluginId === "cuevanapro"
     const [isLoadingSources, setIsLoadingSources] = useState(false)
     const [sourcesReadyForTmdb, setSourcesReadyForTmdb] = useState("")
 
@@ -181,21 +188,14 @@ export const MoviePlayer = ({
                 }
 
                 setSources(availableSources)
-
                 setSelectedSourceId(availableSources[0].id)
-
                 setSourcesReadyForTmdb(tmdbId)
-
             } catch (err) {
-                if (
-                    err instanceof Error &&
-                    err.name === "AbortError"
-                ) {
+                if (err instanceof Error && err.name === "AbortError") {
                     return
                 }
 
                 console.error("Error obteniendo fuentes:", err)
-
                 setError(true)
             } finally {
                 if (!controller.signal.aborted) {
@@ -267,12 +267,8 @@ export const MoviePlayer = ({
                 setStreamUrl(
                     `${API_URL}/api/playback/sessions/${encodeURIComponent(data.session.id)}/stream`
                 )
-
             } catch (err) {
-                if (
-                    err instanceof Error &&
-                    err.name === "AbortError"
-                ) {
+                if (err instanceof Error && err.name === "AbortError") {
                     return
                 }
 
@@ -301,51 +297,137 @@ export const MoviePlayer = ({
     useEffect(() => {
         const video = videoRef.current
 
-        if (!video || !active || !streamUrl || isIframeSource) return
+        if (!video || !active || !streamUrl || isIframeSource) {
+            return
+        }
 
         let hls: Hls | null = null
+        let parsingRecoveryAttempts = 0
+        
+        const MAX_PARSING_RECOVERY_ATTEMPTS = 1
 
         setIsLoading(true)
         setError(false)
 
         if (streamFormat === "hls") {
-
-            const supportsNativeHls =
-                video.canPlayType("application/vnd.apple.mpegurl") !== ""
-
-            if (supportsNativeHls) {
-                video.src = streamUrl
-                video.load()
-
-            } else if (Hls.isSupported()) {
-
+            if (Hls.isSupported()) {
                 hls = new Hls({
                     enableWorker: true,
+                    debug: false,
+                    autoStartLoad: false,
                 })
+                
+                hlsRef.current = hls
+
+                // Registrar eventos antes de iniciar la carga.
+                
+hls.on(Hls.Events.ERROR, (_event, data: ErrorData) => {
+    if (data.fatal) {
+        console.error("[HLS ERROR]", {
+            type: data.type,
+            details: data.details,
+            fatal: data.fatal,
+            reason: data.reason,
+            error: data.error,
+            response: data.response,
+            frag: data.frag
+                ? {
+                    url: data.frag.url,
+                    start: data.frag.start,
+                    duration: data.frag.duration,
+                    sn: data.frag.sn,
+                    level: data.frag.level,
+                    type: data.frag.type,
+                }
+                : undefined,
+            stats: data.frag?.stats,
+        })
+    }
+    
+
+    // PRUEBA EXPERIMENTAL:
+    // Saltar un fragmento con errores de parsing en Cuevana Pro.
+    if (
+        data.fatal &&
+        data.details === "fragParsingError" &&
+        isCuevanaSource &&
+        data.frag &&
+        parsingRecoveryAttempts < MAX_PARSING_RECOVERY_ATTEMPTS
+    ) {
+        parsingRecoveryAttempts++
+
+        const nextStart =
+            data.frag.start + data.frag.duration + 0.05
+
+        console.warn("[HLS EXPERIMENTAL RECOVERY]", {
+            failedFragment: data.frag.sn,
+            failedStart: data.frag.start,
+            failedDuration: data.frag.duration,
+            nextStart,
+            attempt: parsingRecoveryAttempts,
+        })
+
+        hls?.startLoad(nextStart)
+        return
+    }
+
+    if (data.fatal) {
+        console.error("[HLS FATAL]", data)
+        setError(true)
+        setIsLoading(false)
+        video.pause()
+    }
+})
+
+
+                hls.on(
+                    Hls.Events.FRAG_CHANGED,
+                    (_event, data: FragChangedData) => {
+                        console.info("[HLS FRAG CHANGED]", {
+                            start: data.frag.start,
+                            duration: data.frag.duration,
+                            sn: data.frag.sn,
+                        })
+                    }
+                )
+
+                hls.on(
+                    Hls.Events.FRAG_LOAD_EMERGENCY_ABORTED,
+                    (_event, data: FragLoadEmergencyAbortedData) => {
+                        console.warn("[HLS FRAG ABORTED]", data.frag)
+                    }
+                )
+
+                hls.on(
+                    Hls.Events.FRAG_PARSING_INIT_SEGMENT,
+                    (_event, data: FragParsingInitSegmentData) => {
+                        console.info("[HLS INIT SEGMENT]", data)
+                    }
+                )
+
+                hls.on(
+                    Hls.Events.FRAG_PARSED,
+                    (_event, data: FragParsedData) => {
+                        console.info("[HLS FRAG PARSED]", {
+                            fragment: data.frag.sn,
+                            level: data.frag.level,
+                            part: data.part,
+                        })
+                    }
+                )
 
                 hls.loadSource(streamUrl)
                 hls.attachMedia(video)
-
-                hls.on(Hls.Events.ERROR, (_event, data) => {
-                    if (data.fatal) {
-                        console.error("Error fatal de HLS:", data)
-
-                        setError(true)
-                        setIsLoading(false)
-
-                        video.pause()
-                    }
-                })
-
+            } else if (
+                video.canPlayType("application/vnd.apple.mpegurl") !== ""
+            ) {
+                video.src = streamUrl
+                video.load()
             } else {
-                console.error(
-                    "Este dispositivo no soporta reproducción HLS"
-                )
-
+                console.error("Este dispositivo no soporta reproducción HLS")
                 setError(true)
                 setIsLoading(false)
             }
-
         } else {
             video.src = streamUrl
             video.load()
@@ -357,14 +439,19 @@ export const MoviePlayer = ({
             if (hls) {
                 hls.destroy()
                 hls = null
+                hlsRef.current = null
             }
 
             video.removeAttribute("src")
             video.load()
         }
-
-    }, [active, streamUrl, streamFormat, isIframeSource])
-
+    }, [
+        active,
+        streamUrl,
+        streamFormat,
+        isIframeSource,
+        isCuevanaSource,
+    ])
     // Eventos del elemento de video.
     useEffect(() => {
         const video = videoRef.current
@@ -610,11 +697,12 @@ export const MoviePlayer = ({
 
     const togglePlay = async () => {
         const video = videoRef.current
-
+    
         if (!video || !streamUrl) return
-
+    
         try {
             if (video.paused) {
+                hlsRef.current?.startLoad()
                 await video.play()
             } else {
                 video.pause()
