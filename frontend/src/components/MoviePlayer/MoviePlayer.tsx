@@ -496,10 +496,12 @@ hls.on(Hls.Events.ERROR, (_event, data: ErrorData) => {
 
         const handlePlay = () => {
             setIsPlaying(true)
+            hlsRef.current?.startLoad()
         }
-
+        
         const handlePause = () => {
             setIsPlaying(false)
+            hlsRef.current?.stopLoad()
         }
 
         const handleWaiting = () => {
@@ -702,7 +704,6 @@ hls.on(Hls.Events.ERROR, (_event, data: ErrorData) => {
     
         try {
             if (video.paused) {
-                hlsRef.current?.startLoad()
                 await video.play()
             } else {
                 video.pause()

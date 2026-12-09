@@ -731,6 +731,18 @@ export async function streamHlsResource(req, res) {
                 error: "El recurso HLS no existe o venció",
             });
         }
+        if (
+            source.pluginId === "cuevanapro" &&
+            resource.url.includes("seg-862-s720p-v1")
+        ) {
+            console.log("[CUEVANA SEGMENT 862 REQUEST]", {
+                method: req.method,
+                range: req.headers.range ?? null,
+                url: resource.url,
+                resourceId: req.params.resourceId,
+            });
+        }
+        
 
         const result = await requestUpstream(
             req,
