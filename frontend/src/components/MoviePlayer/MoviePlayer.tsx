@@ -1,12 +1,6 @@
 
 import { useEffect, useRef, useState } from "react"
-import Hls, {
-    type ErrorData,
-    type FragChangedData,
-    type FragLoadEmergencyAbortedData,
-    type FragParsedData,
-    type FragParsingInitSegmentData,
-} from "hls.js"
+import shaka from "shaka-player"
 import styles from "./moviePlayer.module.css"
 import { TvRegion } from "../TvRegion/TvRegion"
 import { useSpatialNavigation } from "@tv-spatial-navigation/react"
@@ -60,7 +54,6 @@ export const MoviePlayer = ({
 }: MoviePlayerProps) => {
     const videoRef = useRef<HTMLVideoElement | null>(null)
     const playerRef = useRef<HTMLDivElement | null>(null)
-    const hlsRef = useRef<Hls | null>(null)
     const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
     const pendingSeekRef = useRef(0)
@@ -90,9 +83,6 @@ export const MoviePlayer = ({
     const isIframeSource =
         selectedSource?.deliveryType === "iframe" &&
         typeof selectedSource.embedUrl === "string"
-
-        const isCuevanaSource =
-        selectedSource?.pluginId === "cuevanapro"
     const [isLoadingSources, setIsLoadingSources] = useState(false)
     const [sourcesReadyForTmdb, setSourcesReadyForTmdb] = useState("")
 
@@ -293,7 +283,7 @@ export const MoviePlayer = ({
         API_URL,
     ])
 
-    // Configurar la reproducción MP4 o HLS.
+    // Configurar la reproducción MP4 o HLS con Shaka Player.
     useEffect(() => {
         const video = videoRef.current
 
@@ -301,157 +291,110 @@ export const MoviePlayer = ({
             return
         }
 
-        let hls: Hls | null = null
-        let parsingRecoveryAttempts = 0
-        
-        const MAX_PARSING_RECOVERY_ATTEMPTS = 1
+        let player: shaka.Player | null = null
+        let cancelled = false
 
         setIsLoading(true)
         setError(false)
 
-        if (streamFormat === "hls") {
-            if (Hls.isSupported()) {
-                hls = new Hls({
-                    enableWorker: true,
-                    debug: false,
-                    autoStartLoad: false,
-                })
-                
-                hlsRef.current = hls
+        const handleShakaError = (event: Event) => {
+            const shakaError = (
+                event as Event & { detail?: shaka.util.Error }
+            ).detail
 
-                // Registrar eventos antes de iniciar la carga.
-                
-hls.on(Hls.Events.ERROR, (_event, data: ErrorData) => {
-    if (data.fatal) {
-        console.error("[HLS ERROR]", {
-            type: data.type,
-            details: data.details,
-            fatal: data.fatal,
-            reason: data.reason,
-            error: data.error,
-            response: data.response,
-            frag: data.frag
-                ? {
-                    url: data.frag.url,
-                    start: data.frag.start,
-                    duration: data.frag.duration,
-                    sn: data.frag.sn,
-                    level: data.frag.level,
-                    type: data.frag.type,
-                }
-                : undefined,
-            stats: data.frag?.stats,
-        })
-    }
-    
+            console.error("[SHAKA PLAYER ERROR]", shakaError ?? event)
 
-    // PRUEBA EXPERIMENTAL:
-    // Saltar un fragmento con errores de parsing en Cuevana Pro.
-    if (
-        data.fatal &&
-        data.details === "fragParsingError" &&
-        isCuevanaSource &&
-        data.frag &&
-        parsingRecoveryAttempts < MAX_PARSING_RECOVERY_ATTEMPTS
-    ) {
-        parsingRecoveryAttempts++
-
-        const nextStart =
-            data.frag.start + data.frag.duration + 0.05
-
-        console.warn("[HLS EXPERIMENTAL RECOVERY]", {
-            failedFragment: data.frag.sn,
-            failedStart: data.frag.start,
-            failedDuration: data.frag.duration,
-            nextStart,
-            attempt: parsingRecoveryAttempts,
-        })
-
-        hls?.startLoad(nextStart)
-        return
-    }
-
-    if (data.fatal) {
-        console.error("[HLS FATAL]", data)
-        setError(true)
-        setIsLoading(false)
-        video.pause()
-    }
-})
-
-
-                hls.on(
-                    Hls.Events.FRAG_CHANGED,
-                    (_event, data: FragChangedData) => {
-                        console.info("[HLS FRAG CHANGED]", {
-                            start: data.frag.start,
-                            duration: data.frag.duration,
-                            sn: data.frag.sn,
-                        })
-                    }
-                )
-
-                hls.on(
-                    Hls.Events.FRAG_LOAD_EMERGENCY_ABORTED,
-                    (_event, data: FragLoadEmergencyAbortedData) => {
-                        console.warn("[HLS FRAG ABORTED]", data.frag)
-                    }
-                )
-
-                hls.on(
-                    Hls.Events.FRAG_PARSING_INIT_SEGMENT,
-                    (_event, data: FragParsingInitSegmentData) => {
-                        console.info("[HLS INIT SEGMENT]", data)
-                    }
-                )
-
-                hls.on(
-                    Hls.Events.FRAG_PARSED,
-                    (_event, data: FragParsedData) => {
-                        console.info("[HLS FRAG PARSED]", {
-                            fragment: data.frag.sn,
-                            level: data.frag.level,
-                            part: data.part,
-                        })
-                    }
-                )
-
-                hls.loadSource(streamUrl)
-                hls.attachMedia(video)
-            } else if (
-                video.canPlayType("application/vnd.apple.mpegurl") !== ""
+            if (
+                !shakaError ||
+                shakaError.severity === shaka.util.Error.Severity.CRITICAL
             ) {
-                video.src = streamUrl
-                video.load()
-            } else {
-                console.error("Este dispositivo no soporta reproducción HLS")
                 setError(true)
                 setIsLoading(false)
+                video.pause()
             }
-        } else {
+        }
+
+        const setupPlayback = async () => {
+            if (streamFormat === "hls") {
+                try {
+                    shaka.polyfill.installAll()
+
+                    if (!shaka.Player.isBrowserSupported()) {
+                        // Fallback para dispositivos con HLS nativo (por ejemplo Safari).
+                        if (
+                            video.canPlayType("application/vnd.apple.mpegurl") !== ""
+                        ) {
+                            video.src = streamUrl
+                            video.load()
+                            return
+                        }
+
+                        throw new Error(
+                            "Este dispositivo no es compatible con Shaka Player"
+                        )
+                    }
+
+                    player = new shaka.Player()
+                    player.addEventListener("error", handleShakaError)
+
+                    await player.attach(video)
+
+                    if (cancelled) {
+                        return
+                    }
+
+                    await player.load(streamUrl)
+
+                    if (!cancelled) {
+                        console.info("[SHAKA] Manifiesto HLS cargado correctamente")
+                    }
+                } catch (err) {
+                    if (cancelled) {
+                        return
+                    }
+
+                    console.error("[SHAKA] No se pudo cargar el stream:", err)
+                    setError(true)
+                    setIsLoading(false)
+                    video.pause()
+                }
+
+                return
+            }
+
+            // MP4 directo: se mantiene la reproducción nativa del navegador.
             video.src = streamUrl
             video.load()
         }
 
+        void setupPlayback()
+
         return () => {
+            cancelled = true
             video.pause()
 
-            if (hls) {
-                hls.destroy()
-                hls = null
-                hlsRef.current = null
-            }
+            if (player) {
+                player.removeEventListener("error", handleShakaError)
 
-            video.removeAttribute("src")
-            video.load()
+                // Shaka libera MediaSource, buffers, listeners y recursos internos.
+                void player.destroy().catch(err => {
+                    console.warn("[SHAKA] Error al destruir el reproductor:", err)
+                })
+
+                player = null
+            } else {
+                // Para MP4 directo o fallback HLS nativo.
+                video.removeAttribute("src")
+                video.load()
+            }
         }
     }, [
         active,
         streamUrl,
         streamFormat,
         isIframeSource,
-        isCuevanaSource,
     ])
+
     // Eventos del elemento de video.
     useEffect(() => {
         const video = videoRef.current
@@ -496,12 +439,10 @@ hls.on(Hls.Events.ERROR, (_event, data: ErrorData) => {
 
         const handlePlay = () => {
             setIsPlaying(true)
-            hlsRef.current?.startLoad()
         }
         
         const handlePause = () => {
             setIsPlaying(false)
-            hlsRef.current?.stopLoad()
         }
 
         const handleWaiting = () => {
