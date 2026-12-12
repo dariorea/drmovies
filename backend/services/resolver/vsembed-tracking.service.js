@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv } from "node:crypto";
 import { requestText } from "./resolver-client.service.js";
-
+import { isIP } from "node:net";
 const UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36";
 
@@ -84,13 +84,72 @@ function isVsembedPage(value) {
 
 
 
+const BLOCKED_IPV4_CIDRS = [
+    ["0.0.0.0", 8],
+    ["10.0.0.0", 8],
+    ["100.64.0.0", 10],
+    ["127.0.0.0", 8],
+    ["169.254.0.0", 16],
+    ["172.16.0.0", 12],
+    ["192.0.0.0", 24],
+    ["192.0.2.0", 24],
+    ["192.88.99.0", 24],
+    ["192.168.0.0", 16],
+    ["198.18.0.0", 15],
+    ["198.51.100.0", 24],
+    ["203.0.113.0", 24],
+    ["224.0.0.0", 4],
+    ["240.0.0.0", 4],
+];
+
+function ipv4ToNumber(ip) {
+    return ip.split(".").reduce(
+        (result, octet) => result * 256 + Number(octet),
+        0,
+    );
+}
+
+function isPublicIPv4(ip) {
+    if (isIP(ip) !== 4) return false;
+
+    const address = ipv4ToNumber(ip);
+
+    return !BLOCKED_IPV4_CIDRS.some(([network, prefix]) => {
+        const base = ipv4ToNumber(network);
+        const mask = (0xffffffff << (32 - prefix)) >>> 0;
+
+        return (address & mask) === (base & mask);
+    });
+}
+
 function isAllowedStreamUrl(value) {
     try {
         const url = new URL(value);
-
         const host = url.hostname.toLowerCase();
+
+        if (
+            url.protocol !== "https:" ||
+            url.username ||
+            url.password ||
+            url.port
+        ) {
+            return false;
+        }
+
+        const ipVersion = isIP(host);
+
+        // Las IPv4 literales solo se aceptan si son públicas.
+        if (ipVersion === 4) {
+            return isPublicIPv4(host);
+        }
+
+        // Por ahora no aceptamos IPv6 literales.
+        if (ipVersion === 6) {
+            return false;
+        }
+
         const labels = host.split(".");
-        
+
         const validHostname =
             host.length <= 253 &&
             labels.length >= 2 &&
@@ -101,12 +160,7 @@ function isAllowedStreamUrl(value) {
             );
 
         return (
-            url.protocol === "https:" &&
-            !url.username &&
-            !url.password &&
-            !url.port &&
             validHostname &&
-            !/^\d+(?:\.\d+){3}$/.test(host) &&
             !host.endsWith(".localhost") &&
             !host.endsWith(".local") &&
             !host.endsWith(".internal")
@@ -115,7 +169,6 @@ function isAllowedStreamUrl(value) {
         return false;
     }
 }
-
 
 
 

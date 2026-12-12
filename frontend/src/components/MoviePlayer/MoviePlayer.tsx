@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react"
 import shaka from "shaka-player"
 import styles from "./moviePlayer.module.css"
@@ -313,6 +312,56 @@ export const MoviePlayer = ({
                 video.pause()
             }
         }
+        const handleLargeGap = (event: Event) => {
+            const gapEvent = event as Event & {
+                currentTime?: number
+                gapSize?: number
+            }
+
+            console.warn("[SHAKA LARGE GAP]", {
+                currentTime: gapEvent.currentTime,
+                gapSize: gapEvent.gapSize,
+                videoTime: video.currentTime,
+            })
+        }
+
+        const handleGapJumped = () => {
+            const ranges = Array.from(
+                { length: video.buffered.length },
+                (_, i) => ({
+                    start: Number(video.buffered.start(i).toFixed(3)),
+                    end: Number(video.buffered.end(i).toFixed(3)),
+                })
+            )
+
+            const gaps = ranges.slice(1).map((range, i) => ({
+                from: ranges[i].end,
+                to: range.start,
+                duration: Number(
+                    (range.start - ranges[i].end).toFixed(3)
+                ),
+            }))
+
+            console.warn("[SHAKA GAP JUMPED]", JSON.stringify({
+                currentTime: Number(video.currentTime.toFixed(3)),
+                ranges,
+                gaps,
+            }, null, 2))
+        }
+
+        const handleStallDetected = () => {
+            console.warn("[SHAKA STALL DETECTED]", {
+                currentTime: video.currentTime,
+                readyState: video.readyState,
+                paused: video.paused,
+            })
+        }
+        const handleVideoSeeking = () => {
+            console.warn("[VIDEO SEEKING]", {
+                currentTime: video.currentTime,
+                readyState: video.readyState,
+            })
+        }
 
         const setupPlayback = async () => {
             if (streamFormat === "hls") {
@@ -335,7 +384,18 @@ export const MoviePlayer = ({
                     }
 
                     player = new shaka.Player()
+                    player.configure({
+                        hls: {
+                            sequenceMode: true,
+                        },
+                    })
                     player.addEventListener("error", handleShakaError)
+                    player.addEventListener("largegap", handleLargeGap)
+                    player.addEventListener("gapjumped", handleGapJumped)
+                    player.addEventListener("stalldetected", handleStallDetected)
+
+                    video.addEventListener("seeking", handleVideoSeeking)
+
 
                     await player.attach(video)
 
@@ -375,6 +435,11 @@ export const MoviePlayer = ({
 
             if (player) {
                 player.removeEventListener("error", handleShakaError)
+                player.removeEventListener("largegap", handleLargeGap)
+                player.removeEventListener("gapjumped", handleGapJumped)
+                player.removeEventListener("stalldetected", handleStallDetected)
+
+                video.removeEventListener("seeking", handleVideoSeeking)
 
                 // Shaka libera MediaSource, buffers, listeners y recursos internos.
                 void player.destroy().catch(err => {
@@ -440,7 +505,7 @@ export const MoviePlayer = ({
         const handlePlay = () => {
             setIsPlaying(true)
         }
-        
+
         const handlePause = () => {
             setIsPlaying(false)
         }
@@ -640,9 +705,9 @@ export const MoviePlayer = ({
 
     const togglePlay = async () => {
         const video = videoRef.current
-    
+
         if (!video || !streamUrl) return
-    
+
         try {
             if (video.paused) {
                 await video.play()
@@ -653,7 +718,6 @@ export const MoviePlayer = ({
             console.error("No se pudo reproducir:", err)
         }
     }
-
     const seek = (seconds: number) => {
         const video = videoRef.current
 

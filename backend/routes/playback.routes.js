@@ -7,6 +7,8 @@ import {
 } from "../controllers/playback.controller.js";
 import {
     streamPlayback,
+    streamPlaybackOriginal,
+    streamCuevanaNormalizedResource,
     streamHlsResource,
 } from "../controllers/playback-stream.controller.js";
 
@@ -21,6 +23,18 @@ router.get("/sessions/:id/resolve", resolveSession);
 router.get("/sessions/:id/stream", streamPlayback);
 
 router.head("/sessions/:id/stream", streamPlayback);
+
+router.get("/sessions/:id/original", streamPlaybackOriginal);
+router.head("/sessions/:id/original", streamPlaybackOriginal);
+
+router.get(
+    "/sessions/:id/normalized/:file",
+    streamCuevanaNormalizedResource
+);
+router.head(
+    "/sessions/:id/normalized/:file",
+    streamCuevanaNormalizedResource
+);
 
 router.get(
     "/sessions/:id/resources/:resourceId",

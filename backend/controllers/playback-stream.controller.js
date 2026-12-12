@@ -1,8 +1,15 @@
-
 import { isIP } from "node:net";
 import https from "node:https";
 import http from "node:http";
 import { lookup } from "node:dns/promises";
+import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import path from "node:path";
+
+import {
+    ensureCuevanaHlsNormalized,
+    getCuevanaNormalizedFile,
+} from "../services/sources/cuevana-hls-normalizer.service.js";
 
 import {
     resolvePlaybackSession,
@@ -22,7 +29,6 @@ const REQUEST_TIMEOUT = 20000;
 const MAX_MANIFEST_SIZE = 2 * 1024 * 1024;
 
 const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);
-const cuevanaManifestCounters = new Map();
 
 
 async function validateTarget(rawUrl) {
@@ -224,6 +230,7 @@ async function requestUpstream(
         provider: source.provider,
         pluginId: source.pluginId,
         hostname: url.hostname,
+        pathname: url.pathname,
         protocol: url.protocol,
         status: result.response.statusCode,
         contentType: result.response.headers["content-type"],
@@ -352,7 +359,6 @@ function isTikTokAdImage(rawUrl) {
 }
 
 
-
 function registerManifestResource(sessionId, resourceUrl, context) {
     const resourceId = registerHlsResource(
         sessionId,
@@ -383,7 +389,6 @@ function registerManifestResource(sessionId, resourceUrl, context) {
 
     return resourceId;
 }
-
 
 
 function rewriteManifest(manifest, sessionId, baseUrl) {
@@ -492,6 +497,270 @@ async function readManifest(response) {
 
     return Buffer.concat(chunks).toString("utf8");
 }
+// Lee cajas ISO-BMFF sin modificar el contenido recibido.
+function readIsoBmffBoxes(buffer, start = 0, end = buffer.length) {
+    const boxes = [];
+    let offset = start;
+
+    while (offset + 8 <= end) {
+        let size = buffer.readUInt32BE(offset);
+        const type = buffer.toString("ascii", offset + 4, offset + 8);
+        let headerSize = 8;
+
+        if (size === 1) {
+            if (offset + 16 > end) break;
+
+            const extendedSize = buffer.readBigUInt64BE(offset + 8);
+
+            if (extendedSize > BigInt(Number.MAX_SAFE_INTEGER)) break;
+
+            size = Number(extendedSize);
+            headerSize = 16;
+        } else if (size === 0) {
+            size = end - offset;
+        }
+
+        if (
+            size < headerSize ||
+            size > end - offset
+        ) {
+            break;
+        }
+
+        boxes.push({
+            type,
+            start: offset,
+            payloadStart: offset + headerSize,
+            end: offset + size,
+        });
+
+        offset += size;
+    }
+
+    return boxes;
+}
+
+
+function getIsoChildren(buffer, box) {
+    return readIsoBmffBoxes(
+        buffer,
+        box.payloadStart,
+        box.end
+    );
+}
+
+
+function parseCuevanaInitTracks(buffer) {
+    const topLevel = readIsoBmffBoxes(buffer);
+    const moov = topLevel.find(box => box.type === "moov");
+
+    if (!moov) return [];
+
+    const tracks = [];
+
+    for (const trak of getIsoChildren(buffer, moov).filter(box => box.type === "trak")) {
+        const trakChildren = getIsoChildren(buffer, trak);
+        const tkhd = trakChildren.find(box => box.type === "tkhd");
+        const mdia = trakChildren.find(box => box.type === "mdia");
+
+        if (!mdia) continue;
+
+        const mdiaChildren = getIsoChildren(buffer, mdia);
+        const mdhd = mdiaChildren.find(box => box.type === "mdhd");
+        const hdlr = mdiaChildren.find(box => box.type === "hdlr");
+
+        if (!mdhd || !hdlr) continue;
+
+        const mdhdVersion = buffer[mdhd.payloadStart];
+        const timescaleOffset = mdhd.payloadStart + (
+            mdhdVersion === 1 ? 20 : 12
+        );
+
+        if (timescaleOffset + 4 > mdhd.end) continue;
+
+        const timescale = buffer.readUInt32BE(timescaleOffset);
+        const handlerTypeOffset = hdlr.payloadStart + 8;
+
+        if (handlerTypeOffset + 4 > hdlr.end) continue;
+
+        const handlerType = buffer.toString(
+            "ascii",
+            handlerTypeOffset,
+            handlerTypeOffset + 4
+        );
+
+        let trackId = null;
+
+        if (tkhd) {
+            const tkhdVersion = buffer[tkhd.payloadStart];
+            const trackIdOffset = tkhd.payloadStart + (
+                tkhdVersion === 1 ? 20 : 12
+            );
+
+            if (trackIdOffset + 4 <= tkhd.end) {
+                trackId = buffer.readUInt32BE(trackIdOffset);
+            }
+        }
+
+        if (timescale > 0 && ["vide", "soun"].includes(handlerType)) {
+            tracks.push({
+                trackId,
+                handlerType,
+                timescale,
+            });
+        }
+    }
+
+    return tracks;
+}
+
+
+function parseCuevanaTfhd(buffer, box) {
+    const offset = box.payloadStart;
+
+    if (offset + 8 > box.end) return null;
+
+    const flags = buffer.readUInt32BE(offset) & 0x00ffffff;
+    const trackId = buffer.readUInt32BE(offset + 4);
+    let cursor = offset + 8;
+
+    if (flags & 0x000001) cursor += 8;
+    if (flags & 0x000002) cursor += 4;
+
+    let defaultSampleDuration = null;
+
+    if (flags & 0x000008) {
+        if (cursor + 4 <= box.end) {
+            defaultSampleDuration = buffer.readUInt32BE(cursor);
+        }
+        cursor += 4;
+    }
+
+    return {
+        trackId,
+        defaultSampleDuration,
+    };
+}
+
+
+function parseCuevanaTrun(buffer, box, defaultSampleDuration) {
+    const offset = box.payloadStart;
+
+    if (offset + 8 > box.end) return null;
+
+    const fullBox = buffer.readUInt32BE(offset);
+    const flags = fullBox & 0x00ffffff;
+    const sampleCount = buffer.readUInt32BE(offset + 4);
+    let cursor = offset + 8;
+
+    if (flags & 0x000001) cursor += 4;
+    if (flags & 0x000004) cursor += 4;
+
+    let durationTicks = 0;
+    let hasSampleDurations = false;
+
+    for (let index = 0; index < sampleCount; index++) {
+        if (flags & 0x000100) {
+            if (cursor + 4 > box.end) return null;
+
+            durationTicks += buffer.readUInt32BE(cursor);
+            hasSampleDurations = true;
+            cursor += 4;
+        }
+
+        if (flags & 0x000200) cursor += 4;
+        if (flags & 0x000400) cursor += 4;
+        if (flags & 0x000800) cursor += 4;
+
+        if (cursor > box.end) return null;
+    }
+
+    if (!hasSampleDurations && defaultSampleDuration !== null) {
+        durationTicks = sampleCount * defaultSampleDuration;
+        hasSampleDurations = true;
+    }
+
+    return {
+        sampleCount,
+        durationTicks: hasSampleDurations ? durationTicks : null,
+    };
+}
+
+
+function parseCuevanaFragment(buffer, expectedTrackId = null) {
+    const topLevel = readIsoBmffBoxes(buffer);
+    const moofs = topLevel.filter(box => box.type === "moof");
+    const fragments = [];
+
+    for (const moof of moofs) {
+        const moofChildren = getIsoChildren(buffer, moof);
+
+        for (const traf of moofChildren.filter(box => box.type === "traf")) {
+            const trafChildren = getIsoChildren(buffer, traf);
+            const tfhdBox = trafChildren.find(box => box.type === "tfhd");
+            const tfdtBox = trafChildren.find(box => box.type === "tfdt");
+
+            if (!tfhdBox || !tfdtBox) continue;
+
+            const tfhd = parseCuevanaTfhd(buffer, tfhdBox);
+
+            if (!tfhd) continue;
+
+            if (
+                expectedTrackId !== null &&
+                tfhd.trackId !== expectedTrackId
+            ) {
+                continue;
+            }
+
+            const tfdtVersion = buffer[tfdtBox.payloadStart];
+            let baseDecodeTime;
+
+            if (tfdtVersion === 1) {
+                if (tfdtBox.payloadStart + 12 > tfdtBox.end) continue;
+                baseDecodeTime = buffer.readBigUInt64BE(
+                    tfdtBox.payloadStart + 4
+                ).toString();
+            } else {
+                if (tfdtBox.payloadStart + 8 > tfdtBox.end) continue;
+                baseDecodeTime = String(
+                    buffer.readUInt32BE(tfdtBox.payloadStart + 4)
+                );
+            }
+
+            const truns = trafChildren.filter(box => box.type === "trun");
+            let sampleCount = 0;
+            let durationTicks = 0;
+            let hasDuration = false;
+
+            for (const trunBox of truns) {
+                const trun = parseCuevanaTrun(
+                    buffer,
+                    trunBox,
+                    tfhd.defaultSampleDuration
+                );
+
+                if (!trun) continue;
+
+                sampleCount += trun.sampleCount;
+
+                if (trun.durationTicks !== null) {
+                    durationTicks += trun.durationTicks;
+                    hasDuration = true;
+                }
+            }
+
+            fragments.push({
+                trackId: tfhd.trackId,
+                baseDecodeTime,
+                sampleCount,
+                durationTicks: hasDuration ? durationTicks : null,
+            });
+        }
+    }
+
+    return fragments;
+}
 
 
 function sendBinaryResponse(req, res, result) {
@@ -565,31 +834,6 @@ async function sendHlsManifestResult(
 
     const manifest = await readManifest(upstreamResponse);
 
-    // Registro temporal del manifiesto ORIGINAL de Cuevana Pro.
-    // Captura temporal de manifiestos originales de Cuevana Pro.
-if (source.pluginId === "cuevanapro") {
-    const fs = await import("node:fs/promises");
-
-    const manifestNumber =
-        (cuevanaManifestCounters.get(sessionId) ?? 0) + 1;
-
-    cuevanaManifestCounters.set(sessionId, manifestNumber);
-
-    const saved = `/tmp/cuevana-${sessionId}-manifest-${String(manifestNumber).padStart(3, "0")}.m3u8`;
-
-    await fs.writeFile(saved, manifest, "utf8");
-
-    console.log("[CUEVANA RAW HLS MANIFEST]", {
-        sessionId,
-        manifestNumber,
-        length: manifest.length,
-        lines: manifest.split(/\r?\n/).length,
-        saved,
-        upstreamUrl: result.url,
-        contentType: upstreamResponse.headers["content-type"],
-    });
-}
-
     const rewrittenManifest = rewriteManifest(
         manifest,
         sessionId,
@@ -627,6 +871,74 @@ async function sendHlsManifest(req, res, source, sessionId, rawUrl) {
 }
 
 
+function buildCuevanaNormalizedManifest(manifest, sessionId) {
+    if (!manifest.trimStart().startsWith("#EXTM3U")) {
+        throw new Error("INVALID_NORMALIZED_HLS_MANIFEST");
+    }
+
+    const basePath =
+        `/api/playback/sessions/${encodeURIComponent(sessionId)}/normalized/`;
+
+    return manifest.split(/\r?\n/).map(line => {
+        const trimmed = line.trim();
+
+        if (!trimmed) return line;
+
+        if (trimmed.startsWith("#")) {
+            return line.replace(
+                /\bURI="([^"]+)"/g,
+                (_match, reference) => {
+                    const filename = path.basename(reference);
+
+                    if (
+                        filename !== reference ||
+                        !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+                        filename.includes("..")
+                    ) {
+                        throw new Error("INVALID_NORMALIZED_HLS_RESOURCE");
+                    }
+
+                    return `URI="${basePath}${encodeURIComponent(filename)}"`;
+                }
+            );
+        }
+
+        const filename = path.basename(trimmed);
+
+        if (
+            filename !== trimmed ||
+            !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+            filename.includes("..")
+        ) {
+            throw new Error("INVALID_NORMALIZED_HLS_RESOURCE");
+        }
+
+        return `${basePath}${encodeURIComponent(filename)}`;
+    }).join("\n");
+}
+
+
+async function sendCuevanaNormalizedManifest(req, res, sessionId) {
+    const playlistPath = await ensureCuevanaHlsNormalized(sessionId);
+    const manifest = await readFile(playlistPath, "utf8");
+    const rewritten = buildCuevanaNormalizedManifest(
+        manifest,
+        sessionId
+    );
+    const body = Buffer.from(rewritten, "utf8");
+
+    res.status(200);
+    res.setHeader(
+        "Content-Type",
+        "application/vnd.apple.mpegurl"
+    );
+    res.setHeader("Content-Length", body.length);
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.end(body);
+}
+
+
 export async function streamPlayback(req, res) {
     try {
         const { session, source } = resolvePlaybackSession(
@@ -649,6 +961,20 @@ export async function streamPlayback(req, res) {
             return res.status(409).json({
                 error: "Tipo de proxy no compatible",
             });
+        }
+
+        // Cuevana Pro: reconstruimos el HLS mediante FFmpeg para
+        // normalizar la línea temporal del video antes de Shaka.
+        if (
+            source.pluginId === "cuevanapro" &&
+            source.format === "hls" &&
+            source.deliveryType === "hls"
+        ) {
+            return await sendCuevanaNormalizedManifest(
+                req,
+                res,
+                session.id
+            );
         }
 
         if (source.format === "hls") {
@@ -687,8 +1013,142 @@ export async function streamPlayback(req, res) {
         });
 
         if (!res.headersSent) {
+            if (error.message === "CUEVANA_NORMALIZER_BUSY") {
+                res.setHeader("Retry-After", "10");
+                return res.status(503).json({
+                    error: "El procesador de Cuevana está ocupado. Intentá nuevamente en unos segundos.",
+                    code: error.message,
+                });
+            }
+
             return res.status(502).json({
                 error: "No se pudo obtener el video",
+                details: error.message,
+                code: error.code ?? null,
+            });
+        }
+
+        res.destroy(error);
+    }
+}
+
+
+// Endpoint interno utilizado únicamente como entrada HLS de FFmpeg.
+// Los manifiestos y segmentos siguen pasando por el proxy validado.
+export async function streamPlaybackOriginal(req, res) {
+    try {
+        const { session, source } = resolvePlaybackSession(
+            req.params.id
+        );
+
+        if (
+            source.pluginId !== "cuevanapro" ||
+            source.format !== "hls" ||
+            source.deliveryType !== "hls"
+        ) {
+            return res.status(404).end();
+        }
+
+        return await sendHlsManifest(
+            req,
+            res,
+            source,
+            session.id,
+            source.url
+        );
+    } catch (error) {
+        console.error("[CUEVANA ORIGINAL HLS]", {
+            message: error.message,
+            code: error.code,
+        });
+
+        if (!res.headersSent) {
+            return res.status(502).json({
+                error: "No se pudo obtener el HLS original",
+                code: error.code ?? null,
+            });
+        }
+
+        res.destroy(error);
+    }
+}
+
+
+// Sirve únicamente segmentos generados por FFmpeg para esta sesión.
+export async function streamCuevanaNormalizedResource(req, res) {
+    try {
+        const { session, source } = resolvePlaybackSession(
+            req.params.id
+        );
+
+        if (
+            source.pluginId !== "cuevanapro" ||
+            source.format !== "hls" ||
+            source.deliveryType !== "hls"
+        ) {
+            return res.status(404).end();
+        }
+
+        const filename = String(req.params.file ?? "");
+
+        if (
+            !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+            filename.includes("..") ||
+            !filename.endsWith(".ts")
+        ) {
+            return res.status(400).end();
+        }
+
+        const filePath = await getCuevanaNormalizedFile(
+            session.id,
+            filename
+        );
+
+        if (!filePath) {
+            return res.status(404).end();
+        }
+
+        const stream = createReadStream(filePath);
+
+        res.status(200);
+        res.setHeader("Content-Type", "video/mp2t");
+        res.setHeader("Cache-Control", "private, max-age=3600");
+
+        stream.on("error", error => {
+            console.error("[CUEVANA NORMALIZED SEGMENT]", {
+                message: error.message,
+                sessionId: session.id,
+                filename,
+            });
+
+            if (!res.headersSent) {
+                res.status(404).end();
+            } else {
+                res.destroy(error);
+            }
+        });
+
+        res.on("close", () => {
+            if (!res.writableEnded) stream.destroy();
+        });
+
+        if (req.method === "HEAD") {
+            stream.destroy();
+            return res.end();
+        }
+
+        return stream.pipe(res);
+
+    } catch (error) {
+        console.error("[CUEVANA NORMALIZED RESOURCE]", {
+            message: error.message,
+            code: error.code,
+        });
+
+        if (!res.headersSent) {
+            return res.status(502).json({
+                error: "No se pudo obtener el segmento corregido",
+                code: error.code ?? null,
             });
         }
 
@@ -731,18 +1191,6 @@ export async function streamHlsResource(req, res) {
                 error: "El recurso HLS no existe o venció",
             });
         }
-        if (
-            source.pluginId === "cuevanapro" &&
-            resource.url.includes("seg-862-s720p-v1")
-        ) {
-            console.log("[CUEVANA SEGMENT 862 REQUEST]", {
-                method: req.method,
-                range: req.headers.range ?? null,
-                url: resource.url,
-                resourceId: req.params.resourceId,
-            });
-        }
-        
 
         const result = await requestUpstream(
             req,
@@ -815,4 +1263,3 @@ export async function streamHlsResource(req, res) {
         res.destroy(error);
     }
 }
-
