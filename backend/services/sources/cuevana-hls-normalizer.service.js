@@ -1,3 +1,4 @@
+
 import { spawn } from "node:child_process";
 import {
     mkdtemp,
@@ -132,6 +133,12 @@ function buildFfmpegArgs(inputUrl, outputDirectory) {
         "-f", "hls",
         "-hls_time", "4",
         "-hls_list_size", "0",
+
+        // EVENT permite que la lista crezca durante la conversión y que
+        // Shaka actualice la duración y el rango de búsqueda.
+        // Al terminar FFmpeg, se agrega EXT-X-ENDLIST.
+        "-hls_playlist_type", "event",
+
         "-hls_flags", "independent_segments+temp_file",
         "-hls_segment_filename", segmentPattern,
         "-y",

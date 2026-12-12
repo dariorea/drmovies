@@ -365,25 +365,24 @@ function registerManifestResource(sessionId, resourceUrl, context) {
         resourceUrl
     );
 
+    const parsedUrl = new URL(resourceUrl);
+
+    // No imprimimos query strings: algunos proveedores incluyen tokens
+    // temporales o credenciales en las URL de sus recursos.
     console.log("[HLS RESOURCE REGISTERED]", {
         resourceId,
         context,
-        hostname: new URL(resourceUrl).hostname,
-        pathname: new URL(resourceUrl).pathname,
-        url: resourceUrl,
+        hostname: parsedUrl.hostname,
     });
-
-    const parsedUrl = new URL(resourceUrl);
 
     if (
         parsedUrl.hostname === "tiktokcdn.com" ||
         parsedUrl.hostname.endsWith(".tiktokcdn.com")
     ) {
-        console.warn("[HLS AD RESOURCE DETECTED]", {
+        console.warn("[HLS TIKTOK CDN RESOURCE REGISTERED]", {
             resourceId,
             hostname: parsedUrl.hostname,
             context,
-            url: resourceUrl,
         });
     }
 
@@ -399,7 +398,13 @@ function rewriteManifest(manifest, sessionId, baseUrl) {
     const lines = manifest.split(/\r?\n/);
     const rewrittenLines = [];
 
+    let resourceLines = 0;
+    let registeredResources = 0;
     let skippedAdResources = 0;
+    let extinfTags = 0;
+    let streamVariantTags = 0;
+    const skippedSamples = [];
+    const MAX_SKIPPED_SAMPLES = 5;
 
     for (const line of lines) {
         const trimmed = line.trim();
@@ -410,6 +415,14 @@ function rewriteManifest(manifest, sessionId, baseUrl) {
         }
 
         if (trimmed.startsWith("#")) {
+            if (trimmed.startsWith("#EXTINF:")) {
+                extinfTags++;
+            }
+
+            if (trimmed.startsWith("#EXT-X-STREAM-INF:")) {
+                streamVariantTags++;
+            }
+
             const rewrittenLine = line.replace(
                 /\bURI="([^"]+)"/g,
                 (_match, reference) => {
@@ -424,6 +437,7 @@ function rewriteManifest(manifest, sessionId, baseUrl) {
                         "URI_ATTRIBUTE"
                     );
 
+                    registeredResources++;
                     return `URI="${buildResourceUrl(sessionId, resourceId)}"`;
                 }
             );
@@ -431,6 +445,8 @@ function rewriteManifest(manifest, sessionId, baseUrl) {
             rewrittenLines.push(rewrittenLine);
             continue;
         }
+
+        resourceLines++;
 
         const resourceUrl = new URL(
             trimmed,
@@ -442,18 +458,27 @@ function rewriteManifest(manifest, sessionId, baseUrl) {
 
             const previousLine =
                 rewrittenLines[rewrittenLines.length - 1];
-
-            if (
+            const previousLineIsExtinf = Boolean(
                 previousLine &&
                 previousLine.trim().startsWith("#EXTINF:")
-            ) {
+            );
+
+            if (previousLineIsExtinf) {
                 rewrittenLines.pop();
             }
 
-            console.warn("[HLS AD RESOURCE SKIPPED]", {
-                hostname: new URL(resourceUrl).hostname,
-                context: "SEGMENT_OR_PLAYLIST",
-            });
+            // Guardamos solo hostname y pathname de las primeras cinco
+            // coincidencias; nunca query strings ni tokens.
+            if (skippedSamples.length < MAX_SKIPPED_SAMPLES) {
+                const parsedUrl = new URL(resourceUrl);
+                const pathname = parsedUrl.pathname.toLowerCase();
+                skippedSamples.push({
+                    hostname: parsedUrl.hostname,
+                    pathContainsAdSiteMarker: pathname.includes("/ad-site-"),
+                    pathEndsWithImage: pathname.endsWith(".image"),
+                    previousLineIsExtinf,
+                });
+            }
 
             continue;
         }
@@ -464,15 +489,30 @@ function rewriteManifest(manifest, sessionId, baseUrl) {
             "SEGMENT_OR_PLAYLIST"
         );
 
+        registeredResources++;
         rewrittenLines.push(
             buildResourceUrl(sessionId, resourceId)
         );
     }
 
-    if (skippedAdResources > 0) {
-        console.warn("[HLS AD FILTER SUMMARY]", {
-            skippedAdResources,
+    const manifestKind = streamVariantTags > 0
+        ? "MASTER"
+        : extinfTags > 0
+            ? "MEDIA"
+            : "UNKNOWN";
+
+    // Un resumen por manifiesto permite saber si el filtro está quitando
+    // todas las entradas, sin generar cientos de líneas de log.
+    if (skippedAdResources > 0 || resourceLines === 0) {
+        console.warn("[HLS MANIFEST REWRITE DIAGNOSTIC]", {
             sessionId,
+            manifestKind,
+            streamVariantTags,
+            extinfTags,
+            resourceLines,
+            registeredResources,
+            skippedAdResources,
+            skippedSamples,
         });
     }
 
@@ -617,7 +657,6 @@ function parseCuevanaInitTracks(buffer) {
 
 function parseCuevanaTfhd(buffer, box) {
     const offset = box.payloadStart;
-
     if (offset + 8 > box.end) return null;
 
     const flags = buffer.readUInt32BE(offset) & 0x00ffffff;
@@ -948,36 +987,107 @@ export async function streamPlayback(req, res) {
         if (
             source.status !== "available" &&
             source.status !== "proxy_required"
-        ) {
-            return res.status(409).json({
-                error: "La fuente no está disponible",
-            });
-        }
-
-        if (
-            source.requiresProxy === true &&
-            !["file", "hls"].includes(source.deliveryType)
-        ) {
-            return res.status(409).json({
-                error: "Tipo de proxy no compatible",
-            });
-        }
-
-        // Cuevana Pro: reconstruimos el HLS mediante FFmpeg para
-        // normalizar la línea temporal del video antes de Shaka.
-        if (
-            source.pluginId === "cuevanapro" &&
-            source.format === "hls" &&
-            source.deliveryType === "hls"
-        ) {
-            return await sendCuevanaNormalizedManifest(
+            ) {
+                return res.status(409).json({
+                    error: "La fuente no está disponible",
+                });
+            }
+    
+            if (
+                source.requiresProxy === true &&
+                !["file", "hls"].includes(source.deliveryType)
+            ) {
+                return res.status(409).json({
+                    error: "Tipo de proxy no compatible",
+                });
+            }
+    
+            // Cuevana Pro: reconstruimos el HLS mediante FFmpeg para
+            // normalizar la línea temporal del video antes de Shaka.
+            if (
+                source.pluginId === "cuevanapro" &&
+                source.format === "hls" &&
+                source.deliveryType === "hls"
+            ) {
+                return await sendCuevanaNormalizedManifest(
+                    req,
+                    res,
+                    session.id
+                );
+            }
+    
+            if (source.format === "hls") {
+                return await sendHlsManifest(
+                    req,
+                    res,
+                    source,
+                    session.id,
+                    source.url
+                );
+            }
+    
+            const result = await requestUpstream(
                 req,
-                res,
-                session.id
+                source,
+                source.url
             );
+    
+            console.log("[PLAYBACK FINAL]", {
+                provider: source.provider,
+                pluginId: source.pluginId,
+                status: result.response.statusCode,
+                contentType: result.response.headers["content-type"],
+                contentLength: result.response.headers["content-length"],
+                contentRange: result.response.headers["content-range"],
+            });
+    
+            return sendBinaryResponse(req, res, result);
+    
+        } catch (error) {
+            console.error("Error en streaming:", {
+                message: error.message,
+                code: error.code,
+                name: error.name,
+                stack: error.stack,
+            });
+    
+            if (!res.headersSent) {
+                if (error.message === "CUEVANA_NORMALIZER_BUSY") {
+                    res.setHeader("Retry-After", "10");
+                    return res.status(503).json({
+                        error: "El procesador de Cuevana está ocupado. Intentá nuevamente en unos segundos.",
+                        code: error.message,
+                    });
+                }
+    
+                return res.status(502).json({
+                    error: "No se pudo obtener el video",
+                    details: error.message,
+                    code: error.code ?? null,
+                });
+            }
+    
+            res.destroy(error);
         }
-
-        if (source.format === "hls") {
+    }
+    
+    
+    // Endpoint interno utilizado únicamente como entrada HLS de FFmpeg.
+    // Los manifiestos y segmentos siguen pasando por el proxy validado.
+    export async function streamPlaybackOriginal(req, res) {
+        try {
+            const { session, source } = resolvePlaybackSession(
+                req.params.id
+            );
+    
+            if (
+                source.pluginId !== "cuevanapro" ||
+                source.format !== "hls" ||
+                source.deliveryType !== "hls"
+            ) {
+                return res.status(404).end();
+            }
+    
             return await sendHlsManifest(
                 req,
                 res,
@@ -985,281 +1095,209 @@ export async function streamPlayback(req, res) {
                 session.id,
                 source.url
             );
-        }
-
-        const result = await requestUpstream(
-            req,
-            source,
-            source.url
-        );
-
-        console.log("[PLAYBACK FINAL]", {
-            provider: source.provider,
-            pluginId: source.pluginId,
-            status: result.response.statusCode,
-            contentType: result.response.headers["content-type"],
-            contentLength: result.response.headers["content-length"],
-            contentRange: result.response.headers["content-range"],
-        });
-
-        return sendBinaryResponse(req, res, result);
-
-    } catch (error) {
-        console.error("Error en streaming:", {
-            message: error.message,
-            code: error.code,
-            name: error.name,
-            stack: error.stack,
-        });
-
-        if (!res.headersSent) {
-            if (error.message === "CUEVANA_NORMALIZER_BUSY") {
-                res.setHeader("Retry-After", "10");
-                return res.status(503).json({
-                    error: "El procesador de Cuevana está ocupado. Intentá nuevamente en unos segundos.",
-                    code: error.message,
+        } catch (error) {
+            console.error("[CUEVANA ORIGINAL HLS]", {
+                message: error.message,
+                code: error.code,
+            });
+    
+            if (!res.headersSent) {
+                return res.status(502).json({
+                    error: "No se pudo obtener el HLS original",
+                    code: error.code ?? null,
                 });
             }
-
-            return res.status(502).json({
-                error: "No se pudo obtener el video",
-                details: error.message,
-                code: error.code ?? null,
-            });
+    
+            res.destroy(error);
         }
-
-        res.destroy(error);
     }
-}
-
-
-// Endpoint interno utilizado únicamente como entrada HLS de FFmpeg.
-// Los manifiestos y segmentos siguen pasando por el proxy validado.
-export async function streamPlaybackOriginal(req, res) {
-    try {
-        const { session, source } = resolvePlaybackSession(
-            req.params.id
-        );
-
-        if (
-            source.pluginId !== "cuevanapro" ||
-            source.format !== "hls" ||
-            source.deliveryType !== "hls"
-        ) {
-            return res.status(404).end();
-        }
-
-        return await sendHlsManifest(
-            req,
-            res,
-            source,
-            session.id,
-            source.url
-        );
-    } catch (error) {
-        console.error("[CUEVANA ORIGINAL HLS]", {
-            message: error.message,
-            code: error.code,
-        });
-
-        if (!res.headersSent) {
-            return res.status(502).json({
-                error: "No se pudo obtener el HLS original",
-                code: error.code ?? null,
-            });
-        }
-
-        res.destroy(error);
-    }
-}
-
-
-// Sirve únicamente segmentos generados por FFmpeg para esta sesión.
-export async function streamCuevanaNormalizedResource(req, res) {
-    try {
-        const { session, source } = resolvePlaybackSession(
-            req.params.id
-        );
-
-        if (
-            source.pluginId !== "cuevanapro" ||
-            source.format !== "hls" ||
-            source.deliveryType !== "hls"
-        ) {
-            return res.status(404).end();
-        }
-
-        const filename = String(req.params.file ?? "");
-
-        if (
-            !/^[a-zA-Z0-9._-]+$/.test(filename) ||
-            filename.includes("..") ||
-            !filename.endsWith(".ts")
-        ) {
-            return res.status(400).end();
-        }
-
-        const filePath = await getCuevanaNormalizedFile(
-            session.id,
-            filename
-        );
-
-        if (!filePath) {
-            return res.status(404).end();
-        }
-
-        const stream = createReadStream(filePath);
-
-        res.status(200);
-        res.setHeader("Content-Type", "video/mp2t");
-        res.setHeader("Cache-Control", "private, max-age=3600");
-
-        stream.on("error", error => {
-            console.error("[CUEVANA NORMALIZED SEGMENT]", {
-                message: error.message,
-                sessionId: session.id,
-                filename,
-            });
-
-            if (!res.headersSent) {
-                res.status(404).end();
-            } else {
-                res.destroy(error);
+    
+    
+    // Sirve únicamente segmentos generados por FFmpeg para esta sesión.
+    export async function streamCuevanaNormalizedResource(req, res) {
+        try {
+            const { session, source } = resolvePlaybackSession(
+                req.params.id
+            );
+    
+            if (
+                source.pluginId !== "cuevanapro" ||
+                source.format !== "hls" ||
+                source.deliveryType !== "hls"
+            ) {
+                return res.status(404).end();
             }
-        });
-
-        res.on("close", () => {
-            if (!res.writableEnded) stream.destroy();
-        });
-
-        if (req.method === "HEAD") {
-            stream.destroy();
-            return res.end();
-        }
-
-        return stream.pipe(res);
-
-    } catch (error) {
-        console.error("[CUEVANA NORMALIZED RESOURCE]", {
-            message: error.message,
-            code: error.code,
-        });
-
-        if (!res.headersSent) {
-            return res.status(502).json({
-                error: "No se pudo obtener el segmento corregido",
-                code: error.code ?? null,
-            });
-        }
-
-        res.destroy(error);
-    }
-}
-
-
-export async function streamHlsResource(req, res) {
-    try {
-        const { session, source } = resolvePlaybackSession(
-            req.params.id
-        );
-
-        if (
-            source.status !== "available" &&
-            source.status !== "proxy_required"
-        ) {
-            return res.status(409).json({
-                error: "La fuente no está disponible",
-            });
-        }
-
-        if (
-            source.requiresProxy === true &&
-            source.deliveryType !== "hls"
-        ) {
-            return res.status(409).json({
-                error: "La fuente no permite recursos HLS",
-            });
-        }
-
-        const resource = getHlsResource(
-            session.id,
-            req.params.resourceId
-        );
-
-        if (!resource) {
-            return res.status(404).json({
-                error: "El recurso HLS no existe o venció",
-            });
-        }
-
-        const result = await requestUpstream(
-            req,
-            source,
-            resource.url,
-            0,
-            new URL(source.url).origin
-        );
-
-        const contentType = String(
-            result.response.headers["content-type"] ?? ""
-        ).toLowerCase();
-
-        const isManifest =
-            /\.m3u8?($|\?)/i.test(resource.url) ||
-            contentType.includes("mpegurl");
-
-        if (isManifest) {
-            return await sendHlsManifestResult(
-                req,
-                res,
-                source,
+    
+            const filename = String(req.params.file ?? "");
+    
+            if (
+                !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+                filename.includes("..") ||
+                !filename.endsWith(".ts")
+            ) {
+                return res.status(400).end();
+            }
+    
+            const filePath = await getCuevanaNormalizedFile(
                 session.id,
-                result
+                filename
             );
-        }
-
-        if (
-            isInvalidHlsResourceContentType(contentType)
-        ) {
-            console.warn(
-                "[HLS RESOURCE] Recurso multimedia inválido:",
-                {
-                    resourceId: req.params.resourceId,
-                    provider: source.provider,
-                    pluginId: source.pluginId,
-                    hostname: new URL(resource.url).hostname,
-                    contentType,
-                    status: result.response.statusCode,
-                    url: resource.url,
+    
+            if (!filePath) {
+                return res.status(404).end();
+            }
+    
+            const stream = createReadStream(filePath);
+    
+            res.status(200);
+            res.setHeader("Content-Type", "video/mp2t");
+            res.setHeader("Cache-Control", "private, max-age=3600");
+    
+            stream.on("error", error => {
+                console.error("[CUEVANA NORMALIZED SEGMENT]", {
+                    message: error.message,
+                    sessionId: session.id,
+                    filename,
+                });
+    
+                if (!res.headersSent) {
+                    res.status(404).end();
+                } else {
+                    res.destroy(error);
                 }
-            );
-
-            result.response.destroy();
-            result.request.destroy();
-
-            return res.status(502).json({
-                error: "El proveedor devolvió un recurso que no es un segmento multimedia",
             });
-        }
-
-        return sendBinaryResponse(req, res, result);
-
-    } catch (error) {
-        console.error("Error en recurso HLS:", {
-            message: error.message,
-            code: error.code,
-            name: error.name,
-            stack: error.stack,
-        });
-
-        if (!res.headersSent) {
-            return res.status(502).json({
-                error: "No se pudo obtener el recurso HLS",
-                details: error.message,
-                code: error.code ?? null,
+    
+            res.on("close", () => {
+                if (!res.writableEnded) stream.destroy();
             });
+    
+            if (req.method === "HEAD") {
+                stream.destroy();
+                return res.end();
+            }
+    
+            return stream.pipe(res);
+    
+        } catch (error) {
+            console.error("[CUEVANA NORMALIZED RESOURCE]", {
+                message: error.message,
+                code: error.code,
+            });
+    
+            if (!res.headersSent) {
+                return res.status(502).json({
+                    error: "No se pudo obtener el segmento corregido",
+                    code: error.code ?? null,
+                });
+            }
+    
+            res.destroy(error);
         }
-
-        res.destroy(error);
     }
-}
+    
+    
+    export async function streamHlsResource(req, res) {
+        try {
+            const { session, source } = resolvePlaybackSession(
+                req.params.id
+            );
+    
+            if (
+                source.status !== "available" &&
+                source.status !== "proxy_required"
+            ) {
+                return res.status(409).json({
+                    error: "La fuente no está disponible",
+                });
+            }
+    
+            if (
+                source.requiresProxy === true &&
+                source.deliveryType !== "hls"
+            ) {
+                return res.status(409).json({
+                    error: "La fuente no permite recursos HLS",
+                });
+            }
+    
+            const resource = getHlsResource(
+                session.id,
+                req.params.resourceId
+            );
+    
+            if (!resource) {
+                return res.status(404).json({
+                    error: "El recurso HLS no existe o venció",
+                });
+            }
+    
+            const result = await requestUpstream(
+                req,
+                source,
+                resource.url,
+                0,
+                new URL(source.url).origin
+            );
+    
+            const contentType = String(
+                result.response.headers["content-type"] ?? ""
+            ).toLowerCase();
+    
+            const isManifest =
+                /\.m3u8?($|\?)/i.test(resource.url) ||
+                contentType.includes("mpegurl");
+    
+            if (isManifest) {
+                return await sendHlsManifestResult(
+                    req,
+                    res,
+                    source,
+                    session.id,
+                    result
+                );
+            }
+    
+            if (
+                isInvalidHlsResourceContentType(contentType)
+            ) {
+                console.warn(
+                    "[HLS RESOURCE] Recurso multimedia inválido:",
+                    {
+                        resourceId: req.params.resourceId,
+                        provider: source.provider,
+                        pluginId: source.pluginId,
+                        hostname: new URL(resource.url).hostname,
+                        contentType,
+                        status: result.response.statusCode,
+                    }
+                );
+    
+                result.response.destroy();
+                result.request.destroy();
+    
+                return res.status(502).json({
+                    error: "El proveedor devolvió un recurso que no es un segmento multimedia",
+                });
+            }
+    
+            return sendBinaryResponse(req, res, result);
+    
+        } catch (error) {
+            console.error("Error en recurso HLS:", {
+                message: error.message,
+                code: error.code,
+                name: error.name,
+                stack: error.stack,
+            });
+    
+            if (!res.headersSent) {
+                return res.status(502).json({
+                    error: "No se pudo obtener el recurso HLS",
+                    details: error.message,
+                    code: error.code ?? null,
+                });
+            }
+    
+            res.destroy(error);
+        }
+    }
