@@ -67,15 +67,15 @@ let initialized = false;
 export function initializeMoviePlugins() {
     if (initialized) return;
 
-    registerPlugin(testVideoPlugin);
-    registerPlugin(demoAlphaPlugin);
-    registerPlugin(demoBetaPlugin);
-    registerPlugin(eclipsiaPlugin);
+//  registerPlugin(testVideoPlugin);
+//  registerPlugin(demoAlphaPlugin);
+//  registerPlugin(demoBetaPlugin);
+//  registerPlugin(eclipsiaPlugin);
     registerPlugin(embed69Plugin);
-    registerPlugin(plaviohdPlugin);
-    registerPlugin(laMoviePlugin);
+//  registerPlugin(plaviohdPlugin);
+//  registerPlugin(laMoviePlugin);
     registerPlugin(cuevanaProPlugin);
-   // registerPlugin(deepflixPlugin)
+//  registerPlugin(deepflixPlugin)
 
     initialized = true;
 

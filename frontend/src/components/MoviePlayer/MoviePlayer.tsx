@@ -15,7 +15,11 @@ interface PlaybackSessionResponse {
         id: string
     }
     source?: {
+        sourceId?: string
         format?: string
+    }
+    fallback?: {
+        attemptedSourceIds?: string[]
     }
     error?: string
 }
@@ -46,6 +50,51 @@ interface MovieSourcesResponse {
     error?: string
 }
 
+interface ShakaErrorLike {
+    code?: number
+    data?: unknown[]
+    severity?: number
+    [key: string]: unknown
+}
+
+// Shaka 5.x expone el código y, para BAD_HTTP_STATUS (1001),
+// el texto HTTP en data[2]. Solo activamos fallback cuando el backend
+// identifica expresamente una playlist vacía o Shaka devuelve 4053.
+function isCuevanaEmptyPlaylistError(error: unknown): boolean {
+    if (!error || typeof error !== "object") {
+        return false
+    }
+
+    const shakaError = error as ShakaErrorLike
+
+    if (shakaError.code === 4053) {
+        return true
+    }
+
+    if (
+        shakaError.code !== 1001 ||
+        !Array.isArray(shakaError.data)
+    ) {
+        return false
+    }
+
+    const responseText = shakaError.data[2]
+
+    if (typeof responseText !== "string") {
+        return false
+    }
+
+    try {
+        const response = JSON.parse(responseText) as {
+            code?: string
+        }
+
+        return response.code === "CUEVANA_EMPTY_PLAYLIST"
+    } catch {
+        return /"code"\s*:\s*"CUEVANA_EMPTY_PLAYLIST"/.test(responseText)
+    }
+}
+
 export const MoviePlayer = ({
     tmdbId,
     title,
@@ -57,6 +106,12 @@ export const MoviePlayer = ({
 
     const pendingSeekRef = useRef(0)
     const pendingResumeRef = useRef(false)
+
+    const activeSessionIdRef = useRef<string | null>(null)
+    const activeOriginalSourceIdRef = useRef("")
+    const activeAttemptedSourceIdsRef = useRef<string[]>([])
+    const attemptedSourceIdsRef = useRef<Set<string>>(new Set())
+    const fallbackInProgressRef = useRef(false)
 
     const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "")
 
@@ -82,6 +137,7 @@ export const MoviePlayer = ({
     const isIframeSource =
         selectedSource?.deliveryType === "iframe" &&
         typeof selectedSource.embedUrl === "string"
+
     const [isLoadingSources, setIsLoadingSources] = useState(false)
     const [sourcesReadyForTmdb, setSourcesReadyForTmdb] = useState("")
 
@@ -94,6 +150,76 @@ export const MoviePlayer = ({
     const savedNavigationStateRef = useRef<
         ReturnType<typeof navigation.captureState> | null
     >(null)
+
+    // Ante un error definitivo de playlist vacía, registra todos los
+    // candidatos que el backend ya intentó y selecciona el siguiente.
+    // Los errores de buffering, timeout o conexión no pasan por aquí.
+    const tryAutomaticFallback = (failure: unknown): boolean => {
+        if (!active || fallbackInProgressRef.current) {
+            return fallbackInProgressRef.current
+        }
+
+        const video = videoRef.current
+        const position = video?.currentTime ?? currentTime
+        const wasPlaying = Boolean(isPlaying || (video && !video.paused))
+
+        const attempted = new Set(attemptedSourceIdsRef.current)
+
+        for (const sourceId of activeAttemptedSourceIdsRef.current) {
+            attempted.add(sourceId)
+        }
+
+        const failedSourceId = activeOriginalSourceIdRef.current || selectedSourceId
+
+        if (failedSourceId) {
+            attempted.add(failedSourceId)
+        }
+
+        attemptedSourceIdsRef.current = attempted
+
+        const nextSource = sources.find(source =>
+            source.status !== "unavailable" &&
+            source.deliveryType !== "iframe" &&
+            !attempted.has(source.id)
+        )
+
+        if (!nextSource) {
+            console.error(
+                "[PLAYBACK FALLBACK] No quedan fuentes sin probar:",
+                {
+                    failedSourceId,
+                    attemptedSourceIds: [...attempted],
+                    failure,
+                }
+            )
+
+            fallbackInProgressRef.current = false
+            setIsLoading(false)
+            setError(true)
+            video?.pause()
+            return true
+        }
+
+        pendingSeekRef.current = Math.max(0, position)
+        pendingResumeRef.current = wasPlaying
+
+        fallbackInProgressRef.current = true
+
+        console.warn("[PLAYBACK FALLBACK] Probando otro servidor:", {
+            failedSourceId,
+            nextSourceId: nextSource.id,
+            plugin: nextSource.pluginName,
+            quality: nextSource.quality,
+            excludedSourceIds: [...attempted],
+        })
+
+        setError(false)
+        setIsLoading(true)
+        video?.pause()
+        setSelectedSourceId(nextSource.id)
+
+        return true
+    }
 
     // Obtener las fuentes disponibles de la película.
     useEffect(() => {
@@ -116,6 +242,12 @@ export const MoviePlayer = ({
 
             pendingSeekRef.current = 0
             pendingResumeRef.current = false
+
+            activeSessionIdRef.current = null
+            activeOriginalSourceIdRef.current = ""
+            activeAttemptedSourceIdsRef.current = []
+            attemptedSourceIdsRef.current = new Set()
+            fallbackInProgressRef.current = false
 
             video?.pause()
 
@@ -146,6 +278,12 @@ export const MoviePlayer = ({
 
             pendingSeekRef.current = 0
             pendingResumeRef.current = false
+
+            activeSessionIdRef.current = null
+            activeOriginalSourceIdRef.current = ""
+            activeAttemptedSourceIdsRef.current = []
+            attemptedSourceIdsRef.current = new Set()
+            fallbackInProgressRef.current = false
 
             video?.pause()
 
@@ -179,6 +317,7 @@ export const MoviePlayer = ({
                 setSources(availableSources)
                 setSelectedSourceId(availableSources[0].id)
                 setSourcesReadyForTmdb(tmdbId)
+
             } catch (err) {
                 if (err instanceof Error && err.name === "AbortError") {
                     return
@@ -186,6 +325,7 @@ export const MoviePlayer = ({
 
                 console.error("Error obteniendo fuentes:", err)
                 setError(true)
+
             } finally {
                 if (!controller.signal.aborted) {
                     setIsLoadingSources(false)
@@ -200,7 +340,8 @@ export const MoviePlayer = ({
         }
     }, [active, tmdbId, API_URL])
 
-    // Crear una sesión utilizando la fuente seleccionada.
+    // Crear una sesión utilizando la fuente seleccionada y excluir
+    // los servidores que ya fallaron durante esta reproducción.
     useEffect(() => {
         if (
             !active ||
@@ -212,6 +353,7 @@ export const MoviePlayer = ({
         }
 
         const controller = new AbortController()
+        let createdSessionId: string | null = null
 
         const createPlaybackSession = async () => {
             setIsLoading(true)
@@ -229,6 +371,9 @@ export const MoviePlayer = ({
                         body: JSON.stringify({
                             tmdbId,
                             sourceId: selectedSourceId,
+                            excludeSourceIds: [
+                                ...attemptedSourceIdsRef.current,
+                            ],
                         }),
                         signal: controller.signal,
                     }
@@ -249,6 +394,17 @@ export const MoviePlayer = ({
                     )
                 }
 
+                createdSessionId = data.session.id
+                activeSessionIdRef.current = data.session.id
+
+                activeOriginalSourceIdRef.current =
+                    data.source?.sourceId ?? selectedSourceId
+
+                activeAttemptedSourceIdsRef.current =
+                    data.fallback?.attemptedSourceIds ?? [selectedSourceId]
+
+                fallbackInProgressRef.current = false
+
                 setStreamFormat(
                     data.source?.format?.toLowerCase() ?? "mp4"
                 )
@@ -256,6 +412,7 @@ export const MoviePlayer = ({
                 setStreamUrl(
                     `${API_URL}/api/playback/sessions/${encodeURIComponent(data.session.id)}/stream`
                 )
+
             } catch (err) {
                 if (err instanceof Error && err.name === "AbortError") {
                     return
@@ -263,6 +420,7 @@ export const MoviePlayer = ({
 
                 console.error("Error creando sesión:", err)
 
+                fallbackInProgressRef.current = false
                 setError(true)
                 setIsLoading(false)
             }
@@ -272,6 +430,26 @@ export const MoviePlayer = ({
 
         return () => {
             controller.abort()
+
+            if (createdSessionId) {
+                if (activeSessionIdRef.current === createdSessionId) {
+                    activeSessionIdRef.current = null
+                }
+
+                // keepalive permite enviar el cierre al desmontar el reproductor.
+                void fetch(
+                    `${API_URL}/api/playback/sessions/${encodeURIComponent(createdSessionId)}`,
+                    {
+                        method: "DELETE",
+                        keepalive: true,
+                    }
+                ).catch(err => {
+                    console.warn(
+                        "[PLAYBACK SESSION] No se pudo enviar el cierre:",
+                        err
+                    )
+                })
+            }
         }
     }, [
         active,
@@ -291,17 +469,28 @@ export const MoviePlayer = ({
         }
 
         let player: shaka.Player | null = null
+        let networkingEngine: any = null
         let cancelled = false
 
         setIsLoading(true)
         setError(false)
 
         const handleShakaError = (event: Event) => {
+            if (cancelled) return
+
             const shakaError = (
                 event as Event & { detail?: shaka.util.Error }
             ).detail
 
             console.error("[SHAKA PLAYER ERROR]", shakaError ?? event)
+
+            if (
+                shakaError &&
+                isCuevanaEmptyPlaylistError(shakaError) &&
+                tryAutomaticFallback(shakaError)
+            ) {
+                return
+            }
 
             if (
                 !shakaError ||
@@ -312,6 +501,26 @@ export const MoviePlayer = ({
                 video.pause()
             }
         }
+
+        // Shaka puede reintentar un HTTP 502 antes de emitir el error final.
+        // El evento retry conserva el cuerpo de respuesta en error.data[2].
+        const handleNetworkingRetry = (event: Event) => {
+            if (cancelled) return
+
+            const retryEvent = event as Event & {
+                error?: ShakaErrorLike
+                preventDefault?: () => void
+            }
+
+            if (
+                retryEvent.error &&
+                isCuevanaEmptyPlaylistError(retryEvent.error)
+            ) {
+                retryEvent.preventDefault?.()
+                tryAutomaticFallback(retryEvent.error)
+            }
+        }
+
         const handleLargeGap = (event: Event) => {
             const gapEvent = event as Event & {
                 currentTime?: number
@@ -356,6 +565,7 @@ export const MoviePlayer = ({
                 paused: video.paused,
             })
         }
+
         const handleVideoSeeking = () => {
             console.warn("[VIDEO SEEKING]", {
                 currentTime: video.currentTime,
@@ -369,7 +579,6 @@ export const MoviePlayer = ({
                     shaka.polyfill.installAll()
 
                     if (!shaka.Player.isBrowserSupported()) {
-                        // Fallback para dispositivos con HLS nativo (por ejemplo Safari).
                         if (
                             video.canPlayType("application/vnd.apple.mpegurl") !== ""
                         ) {
@@ -384,18 +593,24 @@ export const MoviePlayer = ({
                     }
 
                     player = new shaka.Player()
+                    networkingEngine = player.getNetworkingEngine()
+                    networkingEngine?.addEventListener(
+                        "retry",
+                        handleNetworkingRetry
+                    )
+
                     player.configure({
                         hls: {
                             sequenceMode: true,
                         },
                     })
+
                     player.addEventListener("error", handleShakaError)
                     player.addEventListener("largegap", handleLargeGap)
                     player.addEventListener("gapjumped", handleGapJumped)
                     player.addEventListener("stalldetected", handleStallDetected)
 
                     video.addEventListener("seeking", handleVideoSeeking)
-
 
                     await player.attach(video)
 
@@ -408,12 +623,18 @@ export const MoviePlayer = ({
                     if (!cancelled) {
                         console.info("[SHAKA] Manifiesto HLS cargado correctamente")
                     }
+
                 } catch (err) {
                     if (cancelled) {
                         return
                     }
 
                     console.error("[SHAKA] No se pudo cargar el stream:", err)
+
+                    if (isCuevanaEmptyPlaylistError(err) && tryAutomaticFallback(err)) {
+                        return
+                    }
+
                     setError(true)
                     setIsLoading(false)
                     video.pause()
@@ -433,6 +654,14 @@ export const MoviePlayer = ({
             cancelled = true
             video.pause()
 
+            if (networkingEngine) {
+                networkingEngine.removeEventListener(
+                    "retry",
+                    handleNetworkingRetry
+                )
+                networkingEngine = null
+            }
+
             if (player) {
                 player.removeEventListener("error", handleShakaError)
                 player.removeEventListener("largegap", handleLargeGap)
@@ -441,14 +670,12 @@ export const MoviePlayer = ({
 
                 video.removeEventListener("seeking", handleVideoSeeking)
 
-                // Shaka libera MediaSource, buffers, listeners y recursos internos.
                 void player.destroy().catch(err => {
                     console.warn("[SHAKA] Error al destruir el reproductor:", err)
                 })
 
                 player = null
             } else {
-                // Para MP4 directo o fallback HLS nativo.
                 video.removeAttribute("src")
                 video.load()
             }
@@ -519,7 +746,7 @@ export const MoviePlayer = ({
         }
 
         const handleError = () => {
-            if (!active) return
+            if (!active || fallbackInProgressRef.current) return
 
             setError(true)
             setIsLoading(false)
@@ -590,7 +817,7 @@ export const MoviePlayer = ({
         }
     }, [isPlaying])
 
-    // Cambiar de proveedor o calidad.
+    // Cambiar de proveedor o calidad manualmente.
     const changeSource = (sourceId: string) => {
         if (!sourceId || sourceId === selectedSourceId) {
             return
@@ -600,6 +827,12 @@ export const MoviePlayer = ({
 
         pendingSeekRef.current = video?.currentTime ?? 0
         pendingResumeRef.current = Boolean(video && !video.paused)
+
+        // Una selección manual inicia un nuevo ciclo de intentos.
+        attemptedSourceIdsRef.current = new Set()
+        activeAttemptedSourceIdsRef.current = []
+        activeOriginalSourceIdRef.current = sourceId
+        fallbackInProgressRef.current = false
 
         const nextSource = sources.find(
             source => source.id === sourceId
@@ -718,6 +951,7 @@ export const MoviePlayer = ({
             console.error("No se pudo reproducir:", err)
         }
     }
+
     const seek = (seconds: number) => {
         const video = videoRef.current
 
@@ -888,7 +1122,11 @@ export const MoviePlayer = ({
                 {(isLoading || isLoadingSources) && !error && active && (
                     <div className={styles.loading}>
                         <i className="bi bi-arrow-repeat"></i>
-                        <span>Cargando...</span>
+                        <span>
+                            {fallbackInProgressRef.current
+                                ? "Probando otro servidor..."
+                                : "Cargando..."}
+                        </span>
                     </div>
                 )}
 

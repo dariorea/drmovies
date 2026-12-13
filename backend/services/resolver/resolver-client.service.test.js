@@ -1,4 +1,3 @@
-
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
@@ -29,16 +28,37 @@ describe("resolver-client.service", () => {
         );
     });
 
-    it("rechaza direcciones IP literales", async () => {
+    it("rechaza direcciones IPv4 privadas literales", async () => {
         await assert.rejects(
             requestBuffer("http://127.0.0.1/video"),
-            { code: "BLOCKED_RESOLVER_HOST" }
+            { code: "BLOCKED_RESOLVER_IP" }
+        );
+    });
+
+    it("rechaza direcciones IPv6 locales literales", async () => {
+        await assert.rejects(
+            requestBuffer("http://[::1]/video"),
+            { code: "BLOCKED_RESOLVER_IP" }
         );
     });
 
     it("rechaza hosts locales", async () => {
         await assert.rejects(
             requestBuffer("http://localhost/video"),
+            { code: "BLOCKED_RESOLVER_HOST" }
+        );
+    });
+
+    it("rechaza dominios internos", async () => {
+        await assert.rejects(
+            requestBuffer("http://server.internal/video"),
+            { code: "BLOCKED_RESOLVER_HOST" }
+        );
+    });
+
+    it("rechaza dominios de prueba reservados", async () => {
+        await assert.rejects(
+            requestBuffer("http://example.test/video"),
             { code: "BLOCKED_RESOLVER_HOST" }
         );
     });
@@ -82,6 +102,7 @@ describe("resolver-client.service", () => {
             { code: "INVALID_RESOLVER_TIMEOUT" }
         );
     });
+
     it("rechaza métodos HTTP no permitidos", async () => {
         await assert.rejects(
             requestBuffer("https://example.com/video", {
@@ -130,5 +151,4 @@ describe("resolver-client.service", () => {
         assert.equal(typeof requestBuffer, "function");
         assert.equal(typeof requestText, "function");
     });
-    
 });

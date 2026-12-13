@@ -1,4 +1,3 @@
-
 import { randomUUID } from "node:crypto";
 
 import {
@@ -45,8 +44,22 @@ function assertSourcePlayable(source) {
     }
 }
 
-export function createPlaybackSession(sourceId) {
+// originalSourceId identifica el servidor elegido en el catálogo público.
+// sourceId puede ser un ID derivado (por ejemplo, el HLS resuelto de un embed).
+export function createPlaybackSession(
+    sourceId,
+    originalSourceId = sourceId
+) {
     cleanExpiredSessions();
+
+    if (
+        typeof sourceId !== "string" ||
+        !sourceId.trim() ||
+        typeof originalSourceId !== "string" ||
+        !originalSourceId.trim()
+    ) {
+        throw new Error("SOURCE_NOT_FOUND");
+    }
 
     const source = getStoredSource(sourceId);
 
@@ -76,6 +89,7 @@ export function createPlaybackSession(sourceId) {
         id: sessionId,
         tmdbId: extendedSource.tmdbId,
         sourceId,
+        originalSourceId,
         pluginId: extendedSource.pluginId,
         status: "created",
         playbackMode: requiresInternalProxy
@@ -94,6 +108,11 @@ export function getPlaybackSession(sessionId) {
     cleanExpiredSessions();
 
     return sessions.get(sessionId) ?? null;
+}
+
+// Elimina una sesión inmediatamente. Es seguro llamarla más de una vez.
+export function deletePlaybackSession(sessionId) {
+    return sessions.delete(String(sessionId));
 }
 
 export function resolvePlaybackSession(sessionId) {
@@ -119,9 +138,6 @@ export function resolvePlaybackSession(sessionId) {
 
     assertSourcePlayable(source);
 
-    // Renovamos también la fuente almacenada.
-    // Esto evita que el TTL del source-store venza
-    // mientras la sesión continúa activa.
     const extendedSource = extendStoredSourceTTL(
         session.sourceId,
         SESSION_TTL
@@ -132,7 +148,6 @@ export function resolvePlaybackSession(sessionId) {
         throw new Error("SOURCE_EXPIRED");
     }
 
-    // Los 30 minutos pasan a representar inactividad.
     const renewedSession = {
         ...session,
         expiresAt: extendedSource.expiresAt,

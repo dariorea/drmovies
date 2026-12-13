@@ -7,21 +7,56 @@ import {
 } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { getPlaybackSession } from "./playback-session.service.js";
+
+import {
+    getPlaybackSession,
+} from "./playback-session.service.js";
 
 const NORMALIZER_PREFIX = "drmovies-cuevana-";
 const READY_TIMEOUT_MS = 45000;
 const POLL_INTERVAL_MS = 150;
 const CLEANUP_INTERVAL_MS = 60000;
 const MAX_LOG_BYTES = 12000;
+const TERMINATE_GRACE_MS = 3000;
 
 const sessions = new Map();
 const pendingStarts = new Map();
+const failedSessions = new Map();
+
 let cachedHlsDemuxerOptions = null;
 
-// FFmpeg reciente separa allowed_segment_extensions de allowed_extensions.
-// Las URL internas de DRMovies usan identificadores sin extensión, por eso
-// desactivamos la comprobación estricta cuando la versión lo permite.
+function createNormalizerError(message, code) {
+    const error = new Error(message);
+    error.code = code;
+    return error;
+}
+
+function isEmptyPlaylist(stderr) {
+    return /empty playlist/i.test(String(stderr ?? ""));
+}
+
+function getNormalizerErrorCode(error, stderr) {
+    if (
+        error?.code === "CUEVANA_EMPTY_PLAYLIST" ||
+        isEmptyPlaylist(stderr)
+    ) {
+        return "CUEVANA_EMPTY_PLAYLIST";
+    }
+
+    const knownCodes = new Set([
+        "CUEVANA_NORMALIZER_BUSY",
+        "CUEVANA_NORMALIZER_START_TIMEOUT",
+        "CUEVANA_NORMALIZER_EXITED_EARLY",
+        "CUEVANA_NORMALIZER_FAILED",
+        "CUEVANA_SESSION_CLOSED",
+        "SESSION_NOT_FOUND",
+    ]);
+
+    return knownCodes.has(error?.code)
+        ? error.code
+        : "CUEVANA_NORMALIZER_FAILED";
+}
+
 function getHlsDemuxerCompatibilityArgs() {
     if (cachedHlsDemuxerOptions !== null) {
         return [...cachedHlsDemuxerOptions];
@@ -90,7 +125,10 @@ function getFfmpegPath() {
 }
 
 function getInternalInputUrl(sessionId) {
-    const port = Number.parseInt(process.env.PORT ?? "3000", 10);
+    const port = Number.parseInt(
+        process.env.PORT ?? "3000",
+        10
+    );
 
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
         throw new Error("INVALID_INTERNAL_PORT");
@@ -131,7 +169,10 @@ async function countPlaylistSegments(playlistPath) {
 }
 
 function buildFfmpegArgs(inputUrl, outputDirectory) {
-    const playlistPath = path.join(outputDirectory, "index.m3u8");
+    const playlistPath = path.join(
+        outputDirectory,
+        "index.m3u8"
+    );
 
     const segmentPattern = path.join(
         outputDirectory,
@@ -151,18 +192,16 @@ function buildFfmpegArgs(inputUrl, outputDirectory) {
         )
     );
 
-    const preset = process.env.CUEVANA_FFMPEG_PRESET || "ultrafast";
+    const preset =
+        process.env.CUEVANA_FFMPEG_PRESET || "ultrafast";
 
     return [
         "-hide_banner",
         "-nostdin",
         "-loglevel", "warning",
 
-        // FFmpeg utiliza el proxy local validado de DRMovies.
         "-protocol_whitelist", "file,http,tcp,crypto,data",
         "-allowed_extensions", "ALL",
-
-        // Compatibilidad con URL internas sin extensión.
         ...getHlsDemuxerCompatibilityArgs(),
 
         "-fflags", "+genpts",
@@ -184,285 +223,503 @@ function buildFfmpegArgs(inputUrl, outputDirectory) {
         "-keyint_min", "96",
         "-sc_threshold", "0",
         "-force_key_frames", "expr:gte(t,n_forced*4)",
-                // Conservamos el audio original.
-                "-c:a", "copy",
-                "-max_muxing_queue_size", "2048",
-        
-                "-f", "hls",
-                "-hls_time", "4",
-                "-hls_list_size", "0",
-        
-                // EVENT permite ampliar progresivamente la lista HLS.
-                "-hls_playlist_type", "event",
-        
-                "-hls_flags", "independent_segments+temp_file",
-                "-hls_segment_filename", segmentPattern,
-                "-y",
-                playlistPath,
-            ];
+
+        "-c:a", "copy",
+        "-max_muxing_queue_size", "2048",
+
+        "-f", "hls",
+        "-hls_time", "4",
+        "-hls_list_size", "0",
+        "-hls_playlist_type", "event",
+        "-hls_flags", "independent_segments+temp_file",
+        "-hls_segment_filename", segmentPattern,
+        "-y",
+        playlistPath,
+    ];
+}
+
+async function waitForChildClose(state, timeoutMs) {
+    if (!state.child || state.closed) {
+        return true;
+    }
+
+    const child = state.child;
+
+    const closed = new Promise(resolve => {
+        const finish = () => resolve(true);
+        child.once("close", finish);
+        child.once("error", finish);
+    });
+
+    return Promise.race([
+        closed,
+        delay(timeoutMs).then(() => false),
+    ]);
+}
+
+async function terminateChild(state) {
+    const child = state.child;
+
+    if (!child || state.closed) {
+        return true;
+    }
+
+    try {
+        child.kill("SIGTERM");
+    } catch (error) {
+        console.warn("[CUEVANA NORMALIZER SIGTERM]", {
+            sessionId: state.sessionId,
+            message: error.message,
+        });
+    }
+
+    let closed = await waitForChildClose(
+        state,
+        TERMINATE_GRACE_MS
+    );
+
+    if (!closed && !state.closed) {
+        try {
+            child.kill("SIGKILL");
+        } catch (error) {
+            console.warn("[CUEVANA NORMALIZER SIGKILL]", {
+                sessionId: state.sessionId,
+                message: error.message,
+            });
         }
-        
-        async function stopState(state, reason = "cleanup") {
-            if (!state) return;
-        
-            state.stopping = true;
-            state.stopReason = reason;
-        
-            if (state.child && !state.closed) {
-                state.child.kill("SIGTERM");
-        
-                const killTimer = setTimeout(() => {
-                    if (state.child && !state.closed) {
-                        state.child.kill("SIGKILL");
-                    }
-                }, 5000);
-        
-                killTimer.unref?.();
+
+        closed = await waitForChildClose(state, TERMINATE_GRACE_MS);
+    }
+
+    return closed || state.closed;
+}
+
+async function stopState(state, reason = "cleanup") {
+    if (!state) return false;
+
+    if (state.stopPromise) {
+        return state.stopPromise;
+    }
+
+    state.stopPromise = (async () => {
+        state.stopping = true;
+        state.stopReason = reason;
+
+        console.log("[CUEVANA NORMALIZER STOP]", {
+            sessionId: state.sessionId,
+            reason,
+            pid: state.child?.pid ?? null,
+        });
+
+        const processStopped = await terminateChild(state);
+
+        // No borramos archivos mientras FFmpeg todavía podría escribirlos.
+        // Un proceso que no muere debe seguir ocupando el slot de concurrencia.
+        if (!processStopped) {
+            console.error("[CUEVANA NORMALIZER STOP TIMEOUT]", {
+                sessionId: state.sessionId,
+                pid: state.child?.pid ?? null,
+            });
+
+            state.stopPromise = null;
+            return false;
+        }
+
+        if (state.directory) {
+            try {
+                await rm(state.directory, {
+                    recursive: true,
+                    force: true,
+                });
+            } catch (error) {
+                console.warn("[CUEVANA NORMALIZER CLEANUP]", {
+                    sessionId: state.sessionId,
+                    message: error.message,
+                    directory: state.directory,
+                });
             }
-        
-            if (state.directory) {
-                try {
-                    await rm(state.directory, {
-                        recursive: true,
-                        force: true,
-                    });
-                } catch (error) {
-                    console.warn("[CUEVANA NORMALIZER CLEANUP]", {
-                        message: error.message,
-                        directory: state.directory,
-                    });
-                }
-            }
-        
+        }
+
+        if (sessions.get(state.sessionId) === state) {
             sessions.delete(state.sessionId);
         }
-        
-        async function startState(sessionId) {
-            const inputUrl = getInternalInputUrl(sessionId);
-        
-            const activeJobs = [...sessions.values()].filter(
-                state => state.child && !state.closed && !state.stopping
-            ).length;
-        
-            if (activeJobs >= getMaxConcurrentJobs()) {
-                throw new Error("CUEVANA_NORMALIZER_BUSY");
-            }
-        
-            const directory = await mkdtemp(
-                path.join(os.tmpdir(), NORMALIZER_PREFIX)
-            );
-        
-            const state = {
+
+        console.log("[CUEVANA NORMALIZER STOPPED]", {
+            sessionId: state.sessionId,
+            closed: state.closed,
+            exitCode: state.exitCode,
+        });
+
+        return true;
+    })();
+
+    return state.stopPromise;
+}
+
+async function startState(sessionId) {
+    const inputUrl = getInternalInputUrl(sessionId);
+
+    // Los estados que están terminando también ocupan el slot: no iniciamos
+    // otro FFmpeg hasta confirmar que el proceso anterior cerró.
+    const activeJobs = [...sessions.values()].filter(
+        state => state.child && !state.closed
+    ).length;
+
+    if (activeJobs >= getMaxConcurrentJobs()) {
+        throw createNormalizerError(
+            "CUEVANA_NORMALIZER_BUSY",
+            "CUEVANA_NORMALIZER_BUSY"
+        );
+    }
+
+    const directory = await mkdtemp(
+        path.join(os.tmpdir(), NORMALIZER_PREFIX)
+    );
+
+    const state = {
+        sessionId,
+        directory,
+        playlistPath: path.join(directory, "index.m3u8"),
+        child: null,
+        closed: false,
+        exitCode: null,
+        error: null,
+        stderr: "",
+        ready: false,
+        stopping: false,
+        stopPromise: null,
+        createdAt: Date.now(),
+        lastAccessAt: Date.now(),
+    };
+
+    sessions.set(sessionId, state);
+
+    const args = buildFfmpegArgs(inputUrl, directory);
+
+    console.log("[CUEVANA NORMALIZER START]", {
+        sessionId,
+        ffmpeg: getFfmpegPath(),
+        preset: process.env.CUEVANA_FFMPEG_PRESET || "ultrafast",
+        crf: process.env.CUEVANA_FFMPEG_CRF || "23",
+        maxConcurrentJobs: getMaxConcurrentJobs(),
+    });
+
+    try {
+        const child = spawn(getFfmpegPath(), args, {
+            stdio: ["ignore", "ignore", "pipe"],
+            windowsHide: true,
+        });
+
+        state.child = child;
+
+        child.stderr.on("data", chunk => {
+            appendLog(state, chunk);
+        });
+
+        child.once("error", error => {
+            state.error = error;
+            state.closed = true;
+
+            console.error("[CUEVANA NORMALIZER SPAWN ERROR]", {
                 sessionId,
-                directory,
-                playlistPath: path.join(directory, "index.m3u8"),
-                child: null,
-                closed: false,
-                exitCode: null,
-                error: null,
-                stderr: "",
-                ready: false,
-                stopping: false,
-                createdAt: Date.now(),
-                lastAccessAt: Date.now(),
-            };
-        
-            sessions.set(sessionId, state);
-        
-            const args = buildFfmpegArgs(inputUrl, directory);
-        
-            console.log("[CUEVANA NORMALIZER START]", {
-                sessionId,
-                ffmpeg: getFfmpegPath(),
-                preset: process.env.CUEVANA_FFMPEG_PRESET || "ultrafast",
-                crf: process.env.CUEVANA_FFMPEG_CRF || "23",
-                maxConcurrentJobs: getMaxConcurrentJobs(),
+                message: error.message,
             });
-        
-            try {
-                const child = spawn(getFfmpegPath(), args, {
-                    stdio: ["ignore", "ignore", "pipe"],
-                    windowsHide: true,
-                });
-        
-                state.child = child;
-        
-                child.stderr.on("data", chunk => appendLog(state, chunk));
-        
-                child.once("error", error => {
-                    state.error = error;
-                    state.closed = true;
-        
-                    console.error("[CUEVANA NORMALIZER SPAWN ERROR]", {
-                        sessionId,
-                        message: error.message,
-                    });
-                });
-        
-                child.once("close", (code, signal) => {
-                    state.closed = true;
-                    state.exitCode = code;
-        
-                    if (code !== 0 && !state.stopping) {
-                        state.error = new Error(
-                            `FFMPEG_EXIT_${code ?? signal ?? "UNKNOWN"}`
-                        );
-                    }
-        
-                    console.log("[CUEVANA NORMALIZER EXIT]", {
-                        sessionId,
-                        code,
-                        signal,
-                        stderr: state.stderr.slice(-3000),
-                    });
-                });
-            } catch (error) {
-                state.error = error;
-                state.closed = true;
-                sessions.delete(sessionId);
-        
-                try {
-                    await rm(directory, {
-                        recursive: true,
-                        force: true,
-                    });
-                } catch {
-                    // No interrumpimos el error original por un fallo de limpieza.
-                }
-        
-                throw error;
-            }
-        
-            return state;
-        }
-        
-        async function waitUntilReady(state) {
-            const deadline = Date.now() + READY_TIMEOUT_MS;
-        
-            while (Date.now() < deadline) {
-                if (state.error) {
-                    throw new Error(
-                        `CUEVANA_NORMALIZER_FAILED: ${state.error.message}\n${state.stderr}`
-                    );
-                }
-        
-                const segments = await countPlaylistSegments(
-                    state.playlistPath
-                );
-        
-                if (segments >= 1) {
-                    state.ready = true;
-                    return state.playlistPath;
-                }
-        
-                if (state.closed) {
-                    throw new Error(
-                        `CUEVANA_NORMALIZER_EXITED_EARLY: ${state.exitCode}\n${state.stderr}`
-                    );
-                }
-        
-                await delay(POLL_INTERVAL_MS);
-            }
-        
-            throw new Error(
-                `CUEVANA_NORMALIZER_START_TIMEOUT\n${state.stderr}`
-            );
-        }
-        export async function ensureCuevanaHlsNormalized(sessionId) {
-            let state = sessions.get(sessionId);
-        
-            if (!state) {
-                let startPromise = pendingStarts.get(sessionId);
-        
-                if (!startPromise) {
-                    startPromise = startState(sessionId);
-                    pendingStarts.set(sessionId, startPromise);
-                }
-        
-                try {
-                    state = await startPromise;
-                } finally {
-                    if (pendingStarts.get(sessionId) === startPromise) {
-                        pendingStarts.delete(sessionId);
-                    }
-                }
-            }
-        
-            state.lastAccessAt = Date.now();
-        
-            if (state.error) {
-                throw new Error(
-                    `CUEVANA_NORMALIZER_FAILED: ${state.error.message}\\n${state.stderr}`
+        });
+
+        child.once("close", (code, signal) => {
+            state.closed = true;
+            state.exitCode = code;
+
+            if (code !== 0 && !state.stopping) {
+                const emptyPlaylist = isEmptyPlaylist(state.stderr);
+
+                state.error = createNormalizerError(
+                    emptyPlaylist
+                        ? "FFmpeg recibió una playlist sin segmentos multimedia"
+                        : `FFMPEG_EXIT_${code ?? signal ?? "UNKNOWN"}`,
+                    emptyPlaylist
+                        ? "CUEVANA_EMPTY_PLAYLIST"
+                        : "CUEVANA_NORMALIZER_FAILED"
                 );
             }
-        
-            if (state.ready) {
-                return state.playlistPath;
-            }
-        
-            try {
-                return await waitUntilReady(state);
-            } catch (error) {
-                state.error = error;
-                state.stopping = true;
-        
-                if (state.child && !state.closed) {
-                    state.child.kill("SIGTERM");
-                }
-        
-                throw error;
-            }
-        }
-        
-        export async function getCuevanaNormalizedFile(sessionId, filename) {
-            if (
-                typeof filename !== "string" ||
-                !/^[a-zA-Z0-9._-]+$/.test(filename) ||
-                filename.includes("..") ||
-                !filename.endsWith(".ts")
-            ) {
-                return null;
-            }
-        
-            const state = sessions.get(sessionId);
-        
-            if (!state || state.stopping || state.error) {
-                return null;
-            }
-        
-            state.lastAccessAt = Date.now();
-        
-            const filePath = path.join(state.directory, filename);
-        
-            try {
-                const fileStat = await stat(filePath);
-        
-                if (!fileStat.isFile() || fileStat.size <= 0) {
-                    return null;
-                }
-        
-                return filePath;
-            } catch {
-                return null;
-            }
-        }
-        
-        async function cleanupExpiredStates() {
-            for (const [sessionId, state] of sessions.entries()) {
-                const session = getPlaybackSession(sessionId);
-        
-                if (!session || session.expiresAt <= Date.now()) {
-                    await stopState(state, "session_expired");
-                }
-            }
-        }
-        
-        const cleanupTimer = setInterval(() => {
-            cleanupExpiredStates().catch(error => {
-                console.error("[CUEVANA NORMALIZER CLEANUP ERROR]", {
-                    message: error.message,
-                });
+
+            console.log("[CUEVANA NORMALIZER EXIT]", {
+                sessionId,
+                code,
+                signal,
+                errorCode: state.error?.code ?? null,
+                emptyPlaylist: isEmptyPlaylist(state.stderr),
+                stderr: state.stderr.slice(-3000),
             });
-        }, CLEANUP_INTERVAL_MS);
-        
-        cleanupTimer.unref?.();
+        });
+
+    } catch (error) {
+        state.error = error;
+        state.closed = true;
+        sessions.delete(sessionId);
+
+        try {
+            await rm(directory, {
+                recursive: true,
+                force: true,
+            });
+        } catch {
+            // Conservamos el error original.
+        }
+
+        throw error;
+    }
+
+    return state;
+}
+
+async function waitUntilReady(state) {
+    const deadline = Date.now() + READY_TIMEOUT_MS;
+
+    while (Date.now() < deadline) {
+        if (state.stopping) {
+            throw createNormalizerError(
+                "CUEVANA_SESSION_CLOSED",
+                "CUEVANA_SESSION_CLOSED"
+            );
+        }
+
+        if (state.error) {
+            const errorCode = getNormalizerErrorCode(
+                state.error,
+                state.stderr
+            );
+
+            throw createNormalizerError(
+                `CUEVANA_NORMALIZER_FAILED: ${state.error.message}\n${state.stderr}`,
+                errorCode
+            );
+        }
+
+        const segments = await countPlaylistSegments(
+            state.playlistPath
+        );
+
+        if (segments >= 1) {
+            state.ready = true;
+            return state.playlistPath;
+        }
+
+        if (state.closed) {
+            const emptyPlaylist = isEmptyPlaylist(state.stderr);
+
+            throw createNormalizerError(
+                `CUEVANA_NORMALIZER_EXITED_EARLY: ${state.exitCode}\n${state.stderr}`,
+                emptyPlaylist
+                    ? "CUEVANA_EMPTY_PLAYLIST"
+                    : "CUEVANA_NORMALIZER_EXITED_EARLY"
+            );
+        }
+
+        await delay(POLL_INTERVAL_MS);
+    }
+
+    throw createNormalizerError(
+        `CUEVANA_NORMALIZER_START_TIMEOUT\n${state.stderr}`,
+        "CUEVANA_NORMALIZER_START_TIMEOUT"
+    );
+}
+
+export async function ensureCuevanaHlsNormalized(sessionId) {
+    const id = String(sessionId);
+
+    if (!getPlaybackSession(id)) {
+        throw createNormalizerError(
+            "SESSION_NOT_FOUND",
+            "SESSION_NOT_FOUND"
+        );
+    }
+
+    const previousFailure = failedSessions.get(id);
+
+    if (previousFailure) {
+        throw createNormalizerError(
+            previousFailure.message,
+            previousFailure.code
+        );
+    }
+
+    let state = sessions.get(id);
+
+    if (!state) {
+        let startPromise = pendingStarts.get(id);
+
+        if (!startPromise) {
+            startPromise = startState(id);
+            pendingStarts.set(id, startPromise);
+        }
+
+        try {
+            state = await startPromise;
+        } finally {
+            if (pendingStarts.get(id) === startPromise) {
+                pendingStarts.delete(id);
+            }
+        }
+    }
+
+    if (!getPlaybackSession(id)) {
+        if (state) {
+            await stopState(state, "session_closed_during_start");
+        }
+
+        throw createNormalizerError(
+            "SESSION_NOT_FOUND",
+            "SESSION_NOT_FOUND"
+        );
+    }
+
+    if (!state || state.stopping) {
+        throw createNormalizerError(
+            "CUEVANA_SESSION_CLOSED",
+            "CUEVANA_SESSION_CLOSED"
+        );
+    }
+
+    state.lastAccessAt = Date.now();
+
+    try {
+        if (state.error) {
+            const errorCode = getNormalizerErrorCode(
+                state.error,
+                state.stderr
+            );
+
+            throw createNormalizerError(
+                `CUEVANA_NORMALIZER_FAILED: ${state.error.message}\n${state.stderr}`,
+                errorCode
+            );
+        }
+
+        if (state.ready) {
+            return state.playlistPath;
+        }
+
+        return await waitUntilReady(state);
+
+    } catch (error) {
+        const errorCode = getNormalizerErrorCode(
+            error,
+            state.stderr
+        );
+
+        // Guardamos el fallo antes de limpiar, para que otras peticiones
+        // simultáneas no reinicien el mismo HLS que ya falló.
+        failedSessions.set(id, {
+            message: error.message,
+            code: errorCode,
+        });
+
+        await stopState(state, "normalizer_failed");
+
+        throw createNormalizerError(
+            error.message,
+            errorCode
+        );
+    }
+}
+
+// Cierra un normalizador asociado a una sesión terminada.
+// También espera un arranque que estuviera en curso.
+export async function stopCuevanaHlsNormalized(sessionId) {
+    const id = String(sessionId);
+    const pendingStart = pendingStarts.get(id);
+
+    if (pendingStart) {
+        try {
+            await pendingStart;
+        } catch {
+            // El proceso pudo no llegar a iniciarse.
+        }
+    }
+
+    const state = sessions.get(id);
+
+    if (state) {
+        const stopped = await stopState(state, "session_closed");
+
+        if (!stopped) {
+            throw createNormalizerError(
+                "No se pudo detener FFmpeg de forma segura",
+                "CUEVANA_NORMALIZER_STOP_TIMEOUT"
+            );
+        }
+    }
+
+    failedSessions.delete(id);
+}
+
+export async function getCuevanaNormalizedFile(
+    sessionId,
+    filename
+) {
+    if (
+        typeof filename !== "string" ||
+        !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+        filename.includes("..") ||
+        !filename.endsWith(".ts")
+    ) {
+        return null;
+    }
+
+    const state = sessions.get(sessionId);
+
+    if (
+        !state ||
+        state.stopping ||
+        state.error
+    ) {
+        return null;
+    }
+
+    state.lastAccessAt = Date.now();
+
+    const filePath = path.join(
+        state.directory,
+        filename
+    );
+
+    try {
+        const fileStat = await stat(filePath);
+
+        if (!fileStat.isFile() || fileStat.size <= 0) {
+            return null;
+        }
+
+        return filePath;
+    } catch {
+        return null;
+    }
+}
+
+async function cleanupExpiredStates() {
+    for (const [sessionId, state] of sessions.entries()) {
+        const session = getPlaybackSession(sessionId);
+
+        if (!session || session.expiresAt <= Date.now()) {
+            await stopState(state, "session_expired");
+            failedSessions.delete(sessionId);
+        }
+    }
+
+    for (const sessionId of failedSessions.keys()) {
+        if (!getPlaybackSession(sessionId)) {
+            failedSessions.delete(sessionId);
+        }
+    }
+}
+
+const cleanupTimer = setInterval(() => {
+    cleanupExpiredStates().catch(error => {
+        console.error("[CUEVANA NORMALIZER CLEANUP ERROR]", {
+            message: error.message,
+        });
+    });
+}, CLEANUP_INTERVAL_MS);
+
+cleanupTimer.unref?.();

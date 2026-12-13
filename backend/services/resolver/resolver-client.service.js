@@ -1,4 +1,3 @@
-
 import http from "node:http";
 import https from "node:https";
 import { lookup as dnsLookup } from "node:dns/promises";
@@ -135,6 +134,49 @@ function normalizeBody(body, method) {
     return normalized;
 }
 
+function normalizeResolverHostname(rawHostname) {
+    let hostname = String(rawHostname ?? "")
+        .toLowerCase()
+        .replace(/\.$/, "");
+
+    // WHATWG URL devuelve los IPv6 literales entre corchetes.
+    if (hostname.startsWith("[") && hostname.endsWith("]")) {
+        hostname = hostname.slice(1, -1);
+    }
+
+    return hostname;
+}
+
+function isBlockedResolverHostname(hostname) {
+    return (
+        !hostname ||
+        hostname === "localhost" ||
+        hostname.endsWith(".localhost") ||
+        hostname.endsWith(".local") ||
+        hostname.endsWith(".internal") ||
+        hostname.endsWith(".test") ||
+        hostname.endsWith(".invalid")
+    );
+}
+
+function isValidResolverDnsName(hostname) {
+    if (
+        typeof hostname !== "string" ||
+        hostname.length > 253 ||
+        !hostname.includes(".")
+    ) {
+        return false;
+    }
+
+    const labels = hostname.split(".");
+
+    return labels.every(label =>
+        label.length >= 1 &&
+        label.length <= 63 &&
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)
+    );
+}
+
 async function validateTarget(value) {
     let url;
 
@@ -148,23 +190,50 @@ async function validateTarget(value) {
         throw createError("UNSUPPORTED_RESOLVER_PROTOCOL");
     }
 
+    // Se mantienen bloqueadas las credenciales y los puertos no estándar.
+    // Los puertos web predeterminados quedan normalizados por URL y no
+    // aparecen en url.port.
     if (url.username || url.password || url.port) {
         throw createError("INVALID_RESOLVER_URL");
     }
 
-    const hostname = url.hostname
-        .toLowerCase()
-        .replace(/\.$/, "");
+    const hostname = normalizeResolverHostname(url.hostname);
 
-    if (
-        !hostname ||
-        isIP(hostname) ||
-        !hostname.includes(".") ||
-        hostname === "localhost" ||
-        hostname.endsWith(".localhost") ||
-        hostname.endsWith(".local") ||
-        hostname.endsWith(".internal")
-    ) {
+    if (isBlockedResolverHostname(hostname)) {
+        console.warn("[RESOLVER TARGET REJECTED]", {
+            hostname,
+            reason: "LOCAL_OR_RESERVED_HOSTNAME",
+        });
+        throw createError("BLOCKED_RESOLVER_HOST");
+    }
+
+    const ipVersion = isIP(hostname);
+
+    // Se aceptan IP públicas literales, pero nunca se omite la
+    // comprobación de rangos privados o reservados.
+    if (ipVersion) {
+        if (!isPublicIP(hostname)) {
+            console.warn("[RESOLVER TARGET REJECTED]", {
+                hostname,
+                reason: "NON_PUBLIC_IP_LITERAL",
+            });
+            throw createError("BLOCKED_RESOLVER_IP");
+        }
+
+        return {
+            url,
+            address: hostname,
+            family: ipVersion,
+        };
+    }
+
+    // No existe allowlist de proveedores: cualquier FQDN válido,
+    // incluidos dominios nuevos, CDNs y subdominios, puede continuar.
+    if (!isValidResolverDnsName(hostname)) {
+        console.warn("[RESOLVER TARGET REJECTED]", {
+            hostname,
+            reason: "INVALID_DNS_HOSTNAME",
+        });
         throw createError("BLOCKED_RESOLVER_HOST");
     }
 
@@ -179,10 +248,16 @@ async function validateTarget(value) {
         throw createError("RESOLVER_DNS_FAILED");
     }
 
+    // Si una sola respuesta DNS es privada o reservada, se bloquea
+    // el host completo para evitar DNS mixto o respuestas usadas para SSRF.
     if (
         !addresses.length ||
         addresses.some(entry => !isPublicIP(entry.address))
     ) {
+        console.warn("[RESOLVER TARGET REJECTED]", {
+            hostname,
+            reason: "DNS_CONTAINS_NON_PUBLIC_IP",
+        });
         throw createError("BLOCKED_RESOLVER_IP");
     }
 
@@ -194,7 +269,6 @@ async function validateTarget(value) {
         family: isIP(selected.address),
     };
 }
-
 function requestOnce(
     url,
     address,
@@ -330,7 +404,6 @@ function requestOnce(
         req.end(method === "POST" ? body : undefined);
     });
 }
-
 export async function requestBuffer(
     value,
     {
@@ -386,6 +459,7 @@ export async function requestBuffer(
             throw createError("RESOLVER_ABORTED");
         }
 
+        // Cada destino, incluido cada salto de redirección, se valida.
         const target = await validateTarget(currentUrl);
 
         const response = await requestOnce(

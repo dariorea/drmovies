@@ -1,4 +1,3 @@
-
 import {
     getStoredSource,
     saveSource,
@@ -38,18 +37,25 @@ function canUseInternalProxy(source) {
     );
 }
 
-
-function createPlaybackResult(session, source, index) {
+function createPlaybackResult(
+    session,
+    source,
+    index,
+    originalSourceId,
+    attemptedSourceIds
+) {
     return {
         session: {
             id: session.id,
             tmdbId: session.tmdbId,
             sourceId: session.sourceId,
+            originalSourceId: session.originalSourceId,
             pluginId: session.pluginId,
             status: session.status,
             expiresAt: session.expiresAt,
         },
         source: {
+            sourceId: originalSourceId,
             provider: source.provider,
             quality: source.quality,
             language: source.language,
@@ -58,18 +64,18 @@ function createPlaybackResult(session, source, index) {
         fallback: {
             used: index > 0,
             attempted: index + 1,
+            attemptedSourceIds: [...attemptedSourceIds],
         },
     };
 }
 
-
 export async function prepareMoviePlayback({
     tmdbId,
     sourceId = null,
+    excludeSourceIds = [],
 }) {
     const id = String(tmdbId);
 
-    // 1. Obtenemos las fuentes disponibles.
     const discovery = await getMovieSources(id);
     const sources = discovery.sources ?? [];
 
@@ -77,33 +83,49 @@ export async function prepareMoviePlayback({
         throw new Error("NO_SOURCES_FOUND");
     }
 
-    // 2. Priorizamos el servidor seleccionado.
-    let candidates = sources;
+    const excluded = new Set(
+        Array.isArray(excludeSourceIds)
+            ? excludeSourceIds.filter(value => typeof value === "string")
+            : []
+    );
+
+    let candidates = sources.filter(
+        source => !excluded.has(source.id)
+    );
 
     if (sourceId) {
-        const selectedSource = sources.find(
+        const selectedSource = candidates.find(
             source => source.id === sourceId
         );
 
         if (!selectedSource) {
+            if (sources.some(source => source.id === sourceId)) {
+                throw new Error("SOURCE_ALREADY_EXCLUDED");
+            }
+
             throw new Error("SOURCE_NOT_FOUND");
         }
 
         candidates = [
             selectedSource,
-            ...sources.filter(source => source.id !== sourceId),
+            ...candidates.filter(source => source.id !== sourceId),
         ];
     }
 
-    let proxyRequiredCount = 0;
+    if (!candidates.length) {
+        throw new Error("NO_PLAYABLE_SOURCE");
+    }
 
-    // 3. Intentamos preparar las fuentes.
+    let proxyRequiredCount = 0;
+    const attemptedSourceIds = [];
+
     for (
         let index = 0;
         index < candidates.length;
         index++
     ) {
         const publicCandidate = candidates[index];
+        attemptedSourceIds.push(publicCandidate.id);
 
         const storedSource = getStoredSource(
             publicCandidate.id
@@ -113,8 +135,6 @@ export async function prepareMoviePlayback({
             continue;
         }
 
-        // Recuperamos los datos internos, incluida la URL.
-        // La URL nunca se agrega a la respuesta pública.
         const candidate = {
             ...publicCandidate,
             ...storedSource,
@@ -134,12 +154,10 @@ export async function prepareMoviePlayback({
             }
         );
 
-        // 4. Fuentes que necesitan resolución externa.
-        // Se resuelven en cada intento de reproducción.
+        // Fuentes que necesitan resolución externa.
         if (candidate.deliveryType === "resolver") {
             if (
                 candidate.format !== "resolver" ||
-                candidate.deliveryType !== "resolver" ||
                 !ALLOWED_RESOLVERS.has(candidate.resolverId) ||
                 candidate.requiresProxy !== true
             ) {
@@ -147,7 +165,6 @@ export async function prepareMoviePlayback({
                     "[PLAYBACK MANAGER] Resolver no autorizado:",
                     candidate.resolverId
                 );
-
                 continue;
             }
 
@@ -174,7 +191,6 @@ export async function prepareMoviePlayback({
                     }
                 );
 
-                // Para esta integración exigimos HLS.
                 const hlsStream = resolved.streams.find(
                     stream =>
                         stream.format === "hls" &&
@@ -191,36 +207,27 @@ export async function prepareMoviePlayback({
                             error: resolved.error || "no_streams",
                         }
                     );
-                
                     continue;
                 }
 
-                // Validamos nuevamente la URL y sus cabeceras.
-                // Conservamos calidad e idioma declarados por LaMovie.
                 const normalizedSource = await normalizeSource({
                     ...hlsStream,
-
                     tmdbId: id,
                     pluginId: candidate.pluginId,
-
                     provider: candidate.provider,
-
                     server:
                         candidate.server ||
                         hlsStream.server,
-
                     quality:
                         candidate.quality &&
                         candidate.quality !== "Desconocida"
                             ? candidate.quality
                             : hlsStream.quality,
-
                     language:
                         candidate.language &&
                         candidate.language !== "Desconocido"
                             ? candidate.language
                             : hlsStream.language,
-
                     format: "hls",
                     deliveryType: "hls",
                     requiresProxy: true,
@@ -231,11 +238,9 @@ export async function prepareMoviePlayback({
                     console.warn(
                         "[PLAYBACK MANAGER] El HLS derivado no superó la validación"
                     );
-
                     continue;
                 }
 
-                // Guardamos la fuente HLS derivada con un ID nuevo.
                 const derivedSourceId = saveSource({
                     ...normalizedSource,
                     tmdbId: id,
@@ -247,21 +252,24 @@ export async function prepareMoviePlayback({
                     "[PLAYBACK MANAGER] HLS derivado guardado:",
                     {
                         sourceId: derivedSourceId,
+                        originalSourceId: candidate.id,
                         provider: candidate.provider,
                         quality: normalizedSource.quality,
                         language: normalizedSource.language,
                     }
                 );
 
-                // La sesión se crea sobre el HLS, nunca sobre el embed.
                 const session = createPlaybackSession(
-                    derivedSourceId
+                    derivedSourceId,
+                    candidate.id
                 );
 
                 return createPlaybackResult(
                     session,
                     normalizedSource,
-                    index
+                    index,
+                    candidate.id,
+                    attemptedSourceIds
                 );
 
             } catch (error) {
@@ -269,7 +277,6 @@ export async function prepareMoviePlayback({
                     "[PLAYBACK MANAGER] Falló la resolución; probando fallback:",
                     error.message
                 );
-
                 continue;
             }
         }
@@ -278,19 +285,7 @@ export async function prepareMoviePlayback({
             candidate.requiresProxy === true ||
             candidate.status === "proxy_required";
 
-        // 5. Fuentes que requieren nuestro proxy interno.
         if (requiresInternalProxy) {
-            console.log(
-                "[PLAYBACK MANAGER] Validando proxy interno:",
-                {
-                    canUseInternalProxy:
-                        canUseInternalProxy(candidate),
-                    deliveryType: candidate.deliveryType,
-                    requiresProxy: candidate.requiresProxy,
-                    status: candidate.status,
-                }
-            );
-
             if (!canUseInternalProxy(candidate)) {
                 proxyRequiredCount++;
                 continue;
@@ -302,27 +297,34 @@ export async function prepareMoviePlayback({
 
             try {
                 const session = createPlaybackSession(
+                    candidate.id,
                     candidate.id
                 );
 
                 return createPlaybackResult(
                     session,
                     candidate,
-                    index
+                    index,
+                    candidate.id,
+                    attemptedSourceIds
                 );
 
             } catch (error) {
                 if (
-                    error.message === "SOURCE_NOT_FOUND" ||
-                    error.message === "SOURCE_EXPIRED" ||
-                    error.message === "SOURCE_NOT_AVAILABLE"
+                    [
+                        "SOURCE_NOT_FOUND",
+                        "SOURCE_EXPIRED",
+                        "SOURCE_NOT_AVAILABLE",
+                    ].includes(error.message)
                 ) {
                     continue;
                 }
 
                 if (
-                    error.message === "SOURCE_REQUIRES_PROXY" ||
-                    error.message === "SOURCE_REQUIRES_UNSUPPORTED_PROXY"
+                    [
+                        "SOURCE_REQUIRES_PROXY",
+                        "SOURCE_REQUIRES_UNSUPPORTED_PROXY",
+                    ].includes(error.message)
                 ) {
                     proxyRequiredCount++;
                     continue;
@@ -332,7 +334,6 @@ export async function prepareMoviePlayback({
             }
         }
 
-        // 6. Fuentes que pueden reproducirse directamente.
         if (candidate.status === "unavailable") {
             continue;
         }
@@ -344,7 +345,6 @@ export async function prepareMoviePlayback({
                 const health = await checkSourceHealth(
                     candidate.id
                 );
-
                 healthStatus = health.status;
             }
 
@@ -355,13 +355,16 @@ export async function prepareMoviePlayback({
                 }
 
                 const session = createPlaybackSession(
+                    candidate.id,
                     candidate.id
                 );
 
                 return createPlaybackResult(
                     session,
                     candidate,
-                    index
+                    index,
+                    candidate.id,
+                    attemptedSourceIds
                 );
             }
 
@@ -370,27 +373,34 @@ export async function prepareMoviePlayback({
             }
 
             const session = createPlaybackSession(
+                candidate.id,
                 candidate.id
             );
 
             return createPlaybackResult(
                 session,
                 candidate,
-                index
+                index,
+                candidate.id,
+                attemptedSourceIds
             );
 
         } catch (error) {
             if (
-                error.message === "SOURCE_NOT_FOUND" ||
-                error.message === "SOURCE_EXPIRED" ||
-                error.message === "SOURCE_NOT_AVAILABLE"
+                [
+                    "SOURCE_NOT_FOUND",
+                    "SOURCE_EXPIRED",
+                    "SOURCE_NOT_AVAILABLE",
+                ].includes(error.message)
             ) {
                 continue;
             }
 
             if (
-                error.message === "SOURCE_REQUIRES_PROXY" ||
-                error.message === "SOURCE_REQUIRES_UNSUPPORTED_PROXY"
+                [
+                    "SOURCE_REQUIRES_PROXY",
+                    "SOURCE_REQUIRES_UNSUPPORTED_PROXY",
+                ].includes(error.message)
             ) {
                 proxyRequiredCount++;
                 continue;
@@ -400,7 +410,6 @@ export async function prepareMoviePlayback({
         }
     }
 
-    // 7. Diferenciamos las fuentes que necesitan proxy.
     if (proxyRequiredCount > 0) {
         throw new Error("SOURCE_REQUIRES_PROXY");
     }
