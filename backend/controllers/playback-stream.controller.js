@@ -218,13 +218,48 @@ async function requestUpstream(
         throw new Error("STREAM_HTTPS_DOWNGRADE");
     }
 
-    const result = await requestOnce(
-        req,
-        source,
-        url,
-        address,
-        previousOrigin
-    );
+    let result;
+
+    try {
+        result = await requestOnce(
+            req,
+            source,
+            url,
+            address,
+            previousOrigin
+        );
+    } catch (error) {
+        console.error("[STREAM UPSTREAM REQUEST FAILED]", {
+            sessionId: req.params?.id ?? null,
+            resourceId: req.params?.resourceId ?? null,
+            provider: source.provider ?? null,
+            pluginId: source.pluginId ?? null,
+            hostname: url.hostname,
+            pathname: url.pathname,
+            protocol: url.protocol,
+            errorCode: error.code ?? null,
+            errorMessage: error.message,
+        });
+        throw error;
+    }
+
+    const upstreamStatus = result.response.statusCode ?? 502;
+
+    if (upstreamStatus >= 400) {
+        console.error("[STREAM UPSTREAM ERROR]", {
+            sessionId: req.params?.id ?? null,
+            resourceId: req.params?.resourceId ?? null,
+            provider: source.provider ?? null,
+            pluginId: source.pluginId ?? null,
+            hostname: url.hostname,
+            pathname: url.pathname,
+            protocol: url.protocol,
+            status: upstreamStatus,
+            contentType: result.response.headers["content-type"] ?? null,
+            contentLength: result.response.headers["content-length"] ?? null,
+            contentRange: result.response.headers["content-range"] ?? null,
+        });
+    }
 
     //console.log("[STREAM UPSTREAM]", {
     //    provider: source.provider,

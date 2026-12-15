@@ -1,0 +1,5497 @@
+{
+  "generatedAt": "2026-12-15T06:29:04.562Z",
+  "note": "Auditoría de descubrimiento solamente. Una etiqueta de idioma no confirma la pista de audio y una fuente descubierta no equivale a reproducción verificada.",
+  "apiBase": "http://localhost:3000/api",
+  "delayMs": 1200,
+  "timeoutMs": 40000,
+  "totals": {
+    "checked": 100,
+    "discovered": 100,
+    "errors": 0,
+    "moviesWithAnyLatinoLabel": 47,
+    "moviesWithEmbed69": 95,
+    "moviesWithCuevana": 54
+  },
+  "byPlugin": [
+    {
+      "id": "embed69",
+      "name": "Embed69",
+      "checked": 100,
+      "success": 95,
+      "errors": 5,
+      "moviesWithSources": 95,
+      "sources": 95,
+      "latinoLabeledSources": 0,
+      "languageUnknownSources": 95
+    },
+    {
+      "id": "cuevanapro",
+      "name": "Cuevana Pro",
+      "checked": 100,
+      "success": 100,
+      "errors": 0,
+      "moviesWithSources": 54,
+      "sources": 165,
+      "latinoLabeledSources": 115,
+      "languageUnknownSources": 0
+    }
+  ],
+  "movies": [
+    {
+      "tmdbId": 24106,
+      "title": "Satanás",
+      "year": 1934,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:00.323Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 82773,
+      "title": "Así es mi tierra",
+      "year": 1937,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:08.483Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 43802,
+      "title": "La Loba",
+      "year": 1941,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:11.311Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 82768,
+      "title": "Abajo el telon",
+      "year": 1955,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:13.567Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 44921,
+      "title": "La ley del talión",
+      "year": 1956,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:15.902Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 5700,
+      "title": "Al infierno gringo",
+      "year": 1969,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:18.659Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 17529,
+      "title": "Valor de ley",
+      "year": 1969,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:20.957Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 1
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 46446,
+      "title": "La cólera del viento",
+      "year": 1970,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:24.354Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 42519,
+      "title": "La hermandad de Satán",
+      "year": 1971,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:26.857Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 27019,
+      "title": "Celine y Julie van en barco",
+      "year": 1974,
+      "period": "hasta_1979",
+      "checkedAt": "2026-12-15T06:23:29.265Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 16619,
+      "title": "Gente corriente",
+      "year": 1980,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:23:31.568Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 21610,
+      "title": "Halcones de la noche",
+      "year": 1981,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:23:34.316Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1371,
+      "title": "Rocky III",
+      "year": 1982,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:23:39.297Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 9531,
+      "title": "Superman III",
+      "year": 1983,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:23:44.677Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 8833,
+      "title": "Dos super dos",
+      "year": 1984,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:23:50.595Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 14746,
+      "title": "Calles de fuego",
+      "year": 1984,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:23:56.977Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 5
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 17898,
+      "title": "Miedo azul",
+      "year": 1985,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:24:03.800Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 3064,
+      "title": "El cielo se equivocó",
+      "year": 1989,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:24:06.471Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 10135,
+      "title": "Road House (De profesión: duro)",
+      "year": 1989,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:24:08.832Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 850410,
+      "title": "Ridin' the Dog",
+      "year": 1989,
+      "period": "1980s",
+      "checkedAt": "2026-12-15T06:24:12.647Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "error",
+          "sourceCount": 0
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": []
+    },
+    {
+      "tmdbId": 494605,
+      "title": "El despiadado",
+      "year": 1990,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:14.565Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 41782,
+      "title": "Amantes",
+      "year": 1991,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:16.422Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 577196,
+      "title": "Hansel and Gretel, Rapunzel, and Other Animated Tales",
+      "year": 1991,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:20.540Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 14002,
+      "title": "Baraka",
+      "year": 1992,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:22.503Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 11010,
+      "title": "El cartero (y Pablo Neruda)",
+      "year": 1994,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:24.747Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 18009,
+      "title": "Leprechaun 2",
+      "year": 1994,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:26.997Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 38722,
+      "title": "Mi familia",
+      "year": 1995,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:32.272Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 929,
+      "title": "Godzilla",
+      "year": 1998,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:34.969Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 6435,
+      "title": "Prácticamente magia",
+      "year": 1998,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:39.636Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 10359,
+      "title": "Resurrección",
+      "year": 1999,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:43.956Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 21349,
+      "title": "A cualquier otro lugar",
+      "year": 1999,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:46.369Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 31582,
+      "title": "Nadie es perfecto",
+      "year": 1999,
+      "period": "1990s",
+      "checkedAt": "2026-12-15T06:24:49.174Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1597,
+      "title": "Los padres de ella",
+      "year": 2000,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:24:51.512Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 16234,
+      "title": "Batman del futuro: El regreso del Joker",
+      "year": 2000,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:24:55.314Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 10829,
+      "title": "Temblores 3: Regreso a Perfección",
+      "year": 2001,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:00.466Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 9645,
+      "title": "Ghost Ship (Barco fantasma)",
+      "year": 2002,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:06.240Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 49681,
+      "title": "El abrazo partido",
+      "year": 2004,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:12.181Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 60672,
+      "title": "Los ríos de color púrpura 2: Los ángeles del apocalipsis",
+      "year": 2004,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:14.385Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 14597,
+      "title": "Lassie",
+      "year": 2005,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:18.446Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 2503,
+      "title": "El ultimátum de Bourne",
+      "year": 2007,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:20.311Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 10425,
+      "title": "Bobby Z",
+      "year": 2007,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:26.078Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 801954,
+      "title": "¿Quién soy yo?",
+      "year": 2007,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:28.819Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "error",
+          "sourceCount": 0
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        }
+      ]
+    },
+    {
+      "tmdbId": 7944,
+      "title": "Shine a Light",
+      "year": 2008,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:33.903Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 19066,
+      "title": "Área de descanso 2: No mires atrás",
+      "year": 2008,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:35.774Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 21345,
+      "title": "Ciudad de vida y muerte",
+      "year": 2009,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:38.170Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 23736,
+      "title": "Mentiras e ilusiones",
+      "year": 2009,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:40.387Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 60314,
+      "title": "Bellator 1",
+      "year": 2009,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:42.629Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "error",
+          "sourceCount": 0
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": []
+    },
+    {
+      "tmdbId": 559133,
+      "title": "Desde el corazón",
+      "year": 2009,
+      "period": "2000s",
+      "checkedAt": "2026-12-15T06:25:44.517Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 111700,
+      "title": "Justin Bieber - Éste es mi mundo",
+      "year": 2010,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:25:46.429Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 58574,
+      "title": "Sherlock Holmes: Juego de sombras",
+      "year": 2011,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:25:48.887Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 747978,
+      "title": "La Casa del Lago",
+      "year": 2011,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:25:53.561Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 82679,
+      "title": "Diversión XL",
+      "year": 2012,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:25:58.605Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 121824,
+      "title": "Tipos legales",
+      "year": 2012,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:00.903Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 138977,
+      "title": "Hello Herman",
+      "year": 2012,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:03.203Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 206487,
+      "title": "Predestination",
+      "year": 2014,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:05.037Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 270938,
+      "title": "El regreso de Falcon",
+      "year": 2014,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:09.191Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 360697,
+      "title": "Cider with Rosie",
+      "year": 2015,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:11.703Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 322487,
+      "title": "Spark, una aventura espacial",
+      "year": 2016,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:13.530Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 378385,
+      "title": "Jarhead 3: El Asedio",
+      "year": 2016,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:19.602Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 403509,
+      "title": "Secuestro",
+      "year": 2016,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:26.252Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 433082,
+      "title": "Across the Waters",
+      "year": 2016,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:30.877Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 477380,
+      "title": "Mor",
+      "year": 2016,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:33.326Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 573724,
+      "title": "Macho calado",
+      "year": 2016,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:35.170Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 828408,
+      "title": "Out of My Mind",
+      "year": 2016,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:39.253Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "error",
+          "sourceCount": 0
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": []
+    },
+    {
+      "tmdbId": 412059,
+      "title": "Mobile Homes",
+      "year": 2017,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:41.507Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 445571,
+      "title": "Noche de juegos",
+      "year": 2018,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:45.717Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 664484,
+      "title": "En Altamar",
+      "year": 2018,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:51.034Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 540122,
+      "title": "Encarcelado",
+      "year": 2019,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:54.954Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 614698,
+      "title": "El Sendero de la Anaconda",
+      "year": 2019,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:26:58.657Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 824210,
+      "title": ".44",
+      "year": 2019,
+      "period": "2010s",
+      "checkedAt": "2026-12-15T06:27:03.035Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 579792,
+      "title": "Cindy La Regia",
+      "year": 2020,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:04.869Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 681459,
+      "title": "Derek DelGaudio's In & of Itself",
+      "year": 2020,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:08.901Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 767896,
+      "title": "La Familia Claus",
+      "year": 2020,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:10.802Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 771305,
+      "title": "Chico Bon Bon and the Very Berry Holiday",
+      "year": 2020,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:15.127Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 544401,
+      "title": "Cherry",
+      "year": 2021,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:17.271Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 654974,
+      "title": "Por fin solo en casa",
+      "year": 2021,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:22.149Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 660262,
+      "title": "Los tres deseos de Cenicienta",
+      "year": 2021,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:28.386Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 776328,
+      "title": "Marilyn tiene los ojos negros",
+      "year": 2021,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:33.981Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 790646,
+      "title": "The Toll",
+      "year": 2021,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:40.130Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 861126,
+      "title": "Bender: El Golpe Final",
+      "year": 2021,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:42.348Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 1
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 889223,
+      "title": "Ace Bodyguard",
+      "year": 2021,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:46.239Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 615952,
+      "title": "Armageddon Time",
+      "year": 2022,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:49.736Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 901845,
+      "title": "Tros (Tierras)",
+      "year": 2022,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:53.522Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1038627,
+      "title": "Navidad en la granja",
+      "year": 2022,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:27:57.677Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 715253,
+      "title": "Phantom",
+      "year": 2023,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:02.490Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 800787,
+      "title": "Una buena persona",
+      "year": 2023,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:06.679Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 6
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 826753,
+      "title": "Candy Land",
+      "year": 2023,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:12.668Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 964819,
+      "title": "99 Moons",
+      "year": 2023,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:16.872Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 968051,
+      "title": "La monja II",
+      "year": 2023,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:20.754Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 5
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1064801,
+      "title": "El cuco",
+      "year": 2023,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:25.712Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1084250,
+      "title": "The Kiss List",
+      "year": 2023,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:29.757Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 3
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamTape",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1102493,
+      "title": "Cosas pequeñas como estas",
+      "year": 2024,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:33.843Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1303771,
+      "title": "TikTok Star Murders",
+      "year": 2024,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:38.642Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1434212,
+      "title": "Save the World",
+      "year": 2024,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:41.020Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1125257,
+      "title": "Ponte en mi lugar de nuevo",
+      "year": 2025,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:44.554Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1165642,
+      "title": "Lo que le falta a esta estrella",
+      "year": 2025,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:48.388Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 4
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Español",
+          "languageClass": "espanol_sin_confirmar_latino",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1391385,
+      "title": "Uppercut",
+      "year": 2025,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:53.928Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1614083,
+      "title": "Friendship",
+      "year": 2025,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:57.799Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "error",
+          "sourceCount": 0
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": []
+    },
+    {
+      "tmdbId": 1423251,
+      "title": "బైకర్",
+      "year": 2026,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:28:59.590Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 0
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    },
+    {
+      "tmdbId": 1480574,
+      "title": "Just Play Dead",
+      "year": 2026,
+      "period": "2020s",
+      "checkedAt": "2026-12-15T06:29:01.498Z",
+      "httpStatus": 200,
+      "result": "discovered",
+      "cached": false,
+      "plugins": [
+        {
+          "id": "embed69",
+          "name": "Embed69",
+          "status": "success",
+          "sourceCount": 1
+        },
+        {
+          "id": "cuevanapro",
+          "name": "Cuevana Pro",
+          "status": "success",
+          "sourceCount": 2
+        }
+      ],
+      "sources": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "StreamWish",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "server": "VidHide / FileLions",
+          "language": "Latino",
+          "languageClass": "latino_etiquetado",
+          "quality": "HD",
+          "format": "resolver",
+          "deliveryType": "resolver",
+          "status": "proxy_required"
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "server": "Embed69",
+          "language": "Varios idiomas",
+          "languageClass": "varios_idiomas_sin_confirmar",
+          "quality": "Reproductor oficial",
+          "format": "iframe",
+          "deliveryType": "iframe",
+          "status": "unverified"
+        }
+      ]
+    }
+  ]
+}

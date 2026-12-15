@@ -1,0 +1,602 @@
+[
+  {
+    "tmdbId": 24106,
+    "title": "Satanás",
+    "year": 1934,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 82773,
+    "title": "Así es mi tierra",
+    "year": 1937,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 43802,
+    "title": "La Loba",
+    "year": 1941,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 82768,
+    "title": "Abajo el telon",
+    "year": 1955,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 44921,
+    "title": "La ley del talión",
+    "year": 1956,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 5700,
+    "title": "Al infierno gringo",
+    "year": 1969,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 17529,
+    "title": "Valor de ley",
+    "year": 1969,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 46446,
+    "title": "La cólera del viento",
+    "year": 1970,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 42519,
+    "title": "La hermandad de Satán",
+    "year": 1971,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 27019,
+    "title": "Celine y Julie van en barco",
+    "year": 1974,
+    "period": "hasta_1979"
+  },
+  {
+    "tmdbId": 16619,
+    "title": "Gente corriente",
+    "year": 1980,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 21610,
+    "title": "Halcones de la noche",
+    "year": 1981,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 1371,
+    "title": "Rocky III",
+    "year": 1982,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 9531,
+    "title": "Superman III",
+    "year": 1983,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 8833,
+    "title": "Dos super dos",
+    "year": 1984,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 14746,
+    "title": "Calles de fuego",
+    "year": 1984,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 17898,
+    "title": "Miedo azul",
+    "year": 1985,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 3064,
+    "title": "El cielo se equivocó",
+    "year": 1989,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 10135,
+    "title": "Road House (De profesión: duro)",
+    "year": 1989,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 850410,
+    "title": "Ridin' the Dog",
+    "year": 1989,
+    "period": "1980s"
+  },
+  {
+    "tmdbId": 494605,
+    "title": "El despiadado",
+    "year": 1990,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 41782,
+    "title": "Amantes",
+    "year": 1991,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 577196,
+    "title": "Hansel and Gretel, Rapunzel, and Other Animated Tales",
+    "year": 1991,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 14002,
+    "title": "Baraka",
+    "year": 1992,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 11010,
+    "title": "El cartero (y Pablo Neruda)",
+    "year": 1994,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 18009,
+    "title": "Leprechaun 2",
+    "year": 1994,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 38722,
+    "title": "Mi familia",
+    "year": 1995,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 929,
+    "title": "Godzilla",
+    "year": 1998,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 6435,
+    "title": "Prácticamente magia",
+    "year": 1998,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 10359,
+    "title": "Resurrección",
+    "year": 1999,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 21349,
+    "title": "A cualquier otro lugar",
+    "year": 1999,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 31582,
+    "title": "Nadie es perfecto",
+    "year": 1999,
+    "period": "1990s"
+  },
+  {
+    "tmdbId": 1597,
+    "title": "Los padres de ella",
+    "year": 2000,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 16234,
+    "title": "Batman del futuro: El regreso del Joker",
+    "year": 2000,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 10829,
+    "title": "Temblores 3: Regreso a Perfección",
+    "year": 2001,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 9645,
+    "title": "Ghost Ship (Barco fantasma)",
+    "year": 2002,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 49681,
+    "title": "El abrazo partido",
+    "year": 2004,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 60672,
+    "title": "Los ríos de color púrpura 2: Los ángeles del apocalipsis",
+    "year": 2004,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 14597,
+    "title": "Lassie",
+    "year": 2005,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 2503,
+    "title": "El ultimátum de Bourne",
+    "year": 2007,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 10425,
+    "title": "Bobby Z",
+    "year": 2007,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 801954,
+    "title": "¿Quién soy yo?",
+    "year": 2007,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 7944,
+    "title": "Shine a Light",
+    "year": 2008,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 19066,
+    "title": "Área de descanso 2: No mires atrás",
+    "year": 2008,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 21345,
+    "title": "Ciudad de vida y muerte",
+    "year": 2009,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 23736,
+    "title": "Mentiras e ilusiones",
+    "year": 2009,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 60314,
+    "title": "Bellator 1",
+    "year": 2009,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 559133,
+    "title": "Desde el corazón",
+    "year": 2009,
+    "period": "2000s"
+  },
+  {
+    "tmdbId": 111700,
+    "title": "Justin Bieber - Éste es mi mundo",
+    "year": 2010,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 58574,
+    "title": "Sherlock Holmes: Juego de sombras",
+    "year": 2011,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 747978,
+    "title": "La Casa del Lago",
+    "year": 2011,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 82679,
+    "title": "Diversión XL",
+    "year": 2012,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 121824,
+    "title": "Tipos legales",
+    "year": 2012,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 138977,
+    "title": "Hello Herman",
+    "year": 2012,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 206487,
+    "title": "Predestination",
+    "year": 2014,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 270938,
+    "title": "El regreso de Falcon",
+    "year": 2014,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 360697,
+    "title": "Cider with Rosie",
+    "year": 2015,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 322487,
+    "title": "Spark, una aventura espacial",
+    "year": 2016,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 378385,
+    "title": "Jarhead 3: El Asedio",
+    "year": 2016,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 403509,
+    "title": "Secuestro",
+    "year": 2016,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 433082,
+    "title": "Across the Waters",
+    "year": 2016,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 477380,
+    "title": "Mor",
+    "year": 2016,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 573724,
+    "title": "Macho calado",
+    "year": 2016,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 828408,
+    "title": "Out of My Mind",
+    "year": 2016,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 412059,
+    "title": "Mobile Homes",
+    "year": 2017,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 445571,
+    "title": "Noche de juegos",
+    "year": 2018,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 664484,
+    "title": "En Altamar",
+    "year": 2018,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 540122,
+    "title": "Encarcelado",
+    "year": 2019,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 614698,
+    "title": "El Sendero de la Anaconda",
+    "year": 2019,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 824210,
+    "title": ".44",
+    "year": 2019,
+    "period": "2010s"
+  },
+  {
+    "tmdbId": 579792,
+    "title": "Cindy La Regia",
+    "year": 2020,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 681459,
+    "title": "Derek DelGaudio's In & of Itself",
+    "year": 2020,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 767896,
+    "title": "La Familia Claus",
+    "year": 2020,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 771305,
+    "title": "Chico Bon Bon and the Very Berry Holiday",
+    "year": 2020,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 544401,
+    "title": "Cherry",
+    "year": 2021,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 654974,
+    "title": "Por fin solo en casa",
+    "year": 2021,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 660262,
+    "title": "Los tres deseos de Cenicienta",
+    "year": 2021,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 776328,
+    "title": "Marilyn tiene los ojos negros",
+    "year": 2021,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 790646,
+    "title": "The Toll",
+    "year": 2021,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 861126,
+    "title": "Bender: El Golpe Final",
+    "year": 2021,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 889223,
+    "title": "Ace Bodyguard",
+    "year": 2021,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 615952,
+    "title": "Armageddon Time",
+    "year": 2022,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 901845,
+    "title": "Tros (Tierras)",
+    "year": 2022,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1038627,
+    "title": "Navidad en la granja",
+    "year": 2022,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 715253,
+    "title": "Phantom",
+    "year": 2023,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 800787,
+    "title": "Una buena persona",
+    "year": 2023,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 826753,
+    "title": "Candy Land",
+    "year": 2023,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 964819,
+    "title": "99 Moons",
+    "year": 2023,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 968051,
+    "title": "La monja II",
+    "year": 2023,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1064801,
+    "title": "El cuco",
+    "year": 2023,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1084250,
+    "title": "The Kiss List",
+    "year": 2023,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1102493,
+    "title": "Cosas pequeñas como estas",
+    "year": 2024,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1303771,
+    "title": "TikTok Star Murders",
+    "year": 2024,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1434212,
+    "title": "Save the World",
+    "year": 2024,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1125257,
+    "title": "Ponte en mi lugar de nuevo",
+    "year": 2025,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1165642,
+    "title": "Lo que le falta a esta estrella",
+    "year": 2025,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1391385,
+    "title": "Uppercut",
+    "year": 2025,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1614083,
+    "title": "Friendship",
+    "year": 2025,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1423251,
+    "title": "బైకర్",
+    "year": 2026,
+    "period": "2020s"
+  },
+  {
+    "tmdbId": 1480574,
+    "title": "Just Play Dead",
+    "year": 2026,
+    "period": "2020s"
+  }
+]
