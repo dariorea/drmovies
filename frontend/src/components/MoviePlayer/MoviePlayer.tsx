@@ -111,6 +111,7 @@ export const MoviePlayer = ({
     const activeOriginalSourceIdRef = useRef("")
     const activeAttemptedSourceIdsRef = useRef<string[]>([])
     const attemptedSourceIdsRef = useRef<Set<string>>(new Set())
+    const handledFallbackSourceIdsRef = useRef<Set<string>>(new Set())
     const fallbackInProgressRef = useRef(false)
 
     const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "")
@@ -171,6 +172,15 @@ export const MoviePlayer = ({
 
         const failedSourceId = activeOriginalSourceIdRef.current || selectedSourceId
 
+        // Shaka puede informar el mismo 502 desde retry, error y catch.
+        // Una fuente agotada solo debe cerrar el fallback una vez.
+        if (
+            failedSourceId &&
+            handledFallbackSourceIdsRef.current.has(failedSourceId)
+        ) {
+            return true
+        }
+
         if (failedSourceId) {
             attempted.add(failedSourceId)
         }
@@ -184,6 +194,10 @@ export const MoviePlayer = ({
         )
 
         if (!nextSource) {
+            if (failedSourceId) {
+                handledFallbackSourceIdsRef.current.add(failedSourceId)
+            }
+
             console.error(
                 "[PLAYBACK FALLBACK] No quedan fuentes sin probar:",
                 {
@@ -247,6 +261,7 @@ export const MoviePlayer = ({
             activeOriginalSourceIdRef.current = ""
             activeAttemptedSourceIdsRef.current = []
             attemptedSourceIdsRef.current = new Set()
+            handledFallbackSourceIdsRef.current.clear()
             fallbackInProgressRef.current = false
 
             video?.pause()
@@ -283,6 +298,7 @@ export const MoviePlayer = ({
             activeOriginalSourceIdRef.current = ""
             activeAttemptedSourceIdsRef.current = []
             attemptedSourceIdsRef.current = new Set()
+            handledFallbackSourceIdsRef.current.clear()
             fallbackInProgressRef.current = false
 
             video?.pause()
@@ -600,8 +616,10 @@ export const MoviePlayer = ({
                     )
 
                     player.configure({
-                        hls: {
-                            sequenceMode: true,
+                        manifest: {
+                            hls: {
+                                sequenceMode: true,
+                            },
                         },
                     })
 
@@ -830,6 +848,7 @@ export const MoviePlayer = ({
 
         // Una selección manual inicia un nuevo ciclo de intentos.
         attemptedSourceIdsRef.current = new Set()
+        handledFallbackSourceIdsRef.current.clear()
         activeAttemptedSourceIdsRef.current = []
         activeOriginalSourceIdRef.current = sourceId
         fallbackInProgressRef.current = false

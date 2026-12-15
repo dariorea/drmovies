@@ -1,5 +1,5 @@
-
 import { requestText } from "../../services/resolver/resolver-client.service.js";
+import { STREAMTAPE_HOSTS } from "../../services/resolver/resolver-hosts.constants.js";
 import { getMovieDetails } from "../../services/tmdb.service.js";
 
 const SITE = "https://wv3.cuevana3.eu";
@@ -7,21 +7,86 @@ const SITE = "https://wv3.cuevana3.eu";
 const TIMEOUT_MS = 10000;
 const MAX_PAGE_BYTES = 2 * 1024 * 1024;
 
-const ALLOWED_EMBEDS = {
-    streamwish: new Set([
-        "streamwish.to",
-        "vibuxer.com",
-        "iplayerhls.com",
-        "playerwish.com",
-        "embedwish.com",
-    ]),
-    vidhide: new Set([
-        "vidhide.com",
-        "callistanise.com",
-        "morencius.com",
-        "smoothpre.com",
-    ]),
-};
+const STREAMWISH_EMBEDS = new Set([
+    "streamwish.to",
+    "vibuxer.com",
+    "iplayerhls.com",
+    "playerwish.com",
+    "embedwish.com",
+]);
+
+const STREAMTAPE_EMBEDS = STREAMTAPE_HOSTS;
+
+// Full FileLions/VidHide domain family currently listed by the public
+// ResolveURL resolver, plus filelions.top as a provisional observed alias.
+// A domain being listed here does not guarantee that it is still online.
+const FILELIONS_EMBEDS = new Set([
+    "filelions.com",
+    "filelions.to",
+    "ajmidyadfihayh.sbs",
+    "alhayabambi.sbs",
+    "vidhideplus.com",
+    "moflix-stream.click",
+    "azipcdn.com",
+    "mlions.pro",
+    "alions.pro",
+    "dlions.pro",
+    "filelions.live",
+    "motvy55.store",
+    "filelions.xyz",
+    "lumiawatch.top",
+    "filelions.online",
+    "javplaya.com",
+    "fviplions.com",
+    "egsyxutd.sbs",
+    "filelions.site",
+    "filelions.co",
+    "vidhide.com",
+    "vidhidepro.com",
+    "vidhidevip.com",
+    "javlion.xyz",
+    "fdewsdc.sbs",
+    "techradar.ink",
+    "anime7u.com",
+    "coolciima.online",
+    "gsfomqu.sbs",
+    "vidhidepre.com",
+    "katomen.online",
+    "vidhide.fun",
+    "vidhidehub.com",
+    "dhtpre.com",
+    "6sfkrspw4u.sbs",
+    "streamvid.su",
+    "movearnpre.com",
+    "bingezove.com",
+    "dingtezuni.com",
+    "dinisglows.com",
+    "ryderjet.com",
+    "e4xb5c2xnz.sbs",
+    "smoothpre.com",
+    "videoland.sbs",
+    "taylorplayer.com",
+    "mivalyo.com",
+    "vidhidefast.com",
+    "peytonepre.com",
+    "dintezuvio.com",
+    "callistanise.com",
+    "minochinos.com",
+    "earnvids.xyz",
+    "lookmovie2.skin",
+    "morencius.com",
+    "kinoger.be",
+    // Provisional candidate discovered outside the resolver's domain list.
+    "filelions.top",
+    // Additional VidHide-associated aliases found in a court domain list.
+    "nikaplayerr.com",
+    "milocdn.com",
+    "acek-cdn.com",
+    "nikaplayer.com",
+    "earnvids.com",
+]);
+
+const FILELIONS_PATH = /^\/(?:s|v|f|d|e|embed|file|download)\/[a-zA-Z0-9$_.:-]+(?:\/[a-zA-Z0-9$_.:-]+)*\/?$/i;
 
 function createError(code) {
     const error = new Error(code);
@@ -57,13 +122,7 @@ function normalizeLanguage(value) {
         return "Latino";
     }
 
-    if ([
-        "spanish",
-        "castellano",
-        "espanol",
-        "esp",
-        "es",
-    ].includes(language)) {
+    if (["spanish", "castellano", "espanol", "esp", "es"].includes(language)) {
         return "Español";
     }
 
@@ -81,18 +140,14 @@ function normalizeLanguage(value) {
 function getMatchScore(card, movie) {
     const cardTitle = normalizeText(card?.title);
 
-    const titles = [
-        movie?.title,
-        movie?.original_title,
-    ]
+    const titles = [movie?.title, movie?.original_title]
         .map(normalizeText)
         .filter(Boolean);
 
     if (!cardTitle || !titles.length) return 0;
 
     const matches = titles.some(title =>
-        cardTitle === title ||
-        cardTitle.startsWith(`${title} `)
+        cardTitle === title || cardTitle.startsWith(`${title} `)
     );
 
     if (!matches) return 0;
@@ -111,7 +166,7 @@ function decodeHtml(value) {
     return String(value ?? "")
         .replace(/&amp;/g, "&")
         .replace(/&#0?39;|&#x27;/gi, "'")
-        .replace(/&quot;|&#0?34;/g, '"')
+        .replace(/&quot;|&#0?34;/gi, '"')
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&#(\d{1,7});/g, (_, n) => {
@@ -121,7 +176,6 @@ function decodeHtml(value) {
                 : _;
         });
 }
-
 
 function parseCards(html) {
     const page = parseNextData(html);
@@ -188,7 +242,6 @@ function parseCards(html) {
     return cards;
 }
 
-
 function parseNextData(html) {
     const match = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i.exec(
         String(html ?? "")
@@ -244,6 +297,7 @@ function parsePlayer(html) {
 function normalizeEmbed(value) {
     try {
         const url = new URL(value);
+        const host = url.hostname.toLowerCase().replace(/^www\./, "");
 
         if (
             url.protocol !== "https:" ||
@@ -256,10 +310,8 @@ function normalizeEmbed(value) {
             return null;
         }
 
-        const host = url.hostname.toLowerCase();
-
         if (
-            ALLOWED_EMBEDS.streamwish.has(host) &&
+            STREAMWISH_EMBEDS.has(host) &&
             /^\/e\/[a-zA-Z0-9_-]+\/?$/i.test(url.pathname)
         ) {
             return {
@@ -270,13 +322,25 @@ function normalizeEmbed(value) {
         }
 
         if (
-            ALLOWED_EMBEDS.vidhide.has(host) &&
-            /^\/v\/[a-zA-Z0-9_-]+\/?$/i.test(url.pathname)
+            STREAMTAPE_EMBEDS.has(host) &&
+            /^\/(?:e|v)\/[a-zA-Z0-9_-]{4,128}\/?$/i.test(url.pathname)
         ) {
             return {
                 url: url.href,
-                resolverId: "streamwish",
-                server: "VidHide",
+                resolverId: "streamtape",
+                server: "StreamTape",
+            };
+        }
+
+        if (
+            FILELIONS_EMBEDS.has(host) &&
+            FILELIONS_PATH.test(url.pathname) &&
+            !url.pathname.split("/").some(part => part === "..")
+        ) {
+            return {
+                url: url.href,
+                resolverId: "filelions",
+                server: /vidhide/i.test(host) ? "VidHide / FileLions" : "FileLions",
             };
         }
 
@@ -327,7 +391,7 @@ export function createCuevanaProPlugin({
     return {
         id: "cuevanapro",
         name: "Cuevana Pro",
-        version: "1.0.0",
+        version: "1.1.0",
         enabled: true,
         timeoutMs: 30000,
 
@@ -373,22 +437,19 @@ export function createCuevanaProPlugin({
 
             const allCards = [...cardsBySlug.values()];
 
-const exactMatches = allCards.filter(
-    card => card.tmdbId === normalizedId
-);
+            const exactMatches = allCards.filter(
+                card => card.tmdbId === normalizedId
+            );
 
-const candidates = exactMatches.length
-    ? exactMatches.map(card => ({
-        card,
-        score: 1000,
-    }))
-    : allCards
-        .map(card => ({
-            card,
-            score: getMatchScore(card, movie),
-        }))
-        .filter(item => item.score >= 80)
-        .sort((a, b) => b.score - a.score);
+            const candidates = exactMatches.length
+                ? exactMatches.map(card => ({ card, score: 1000 }))
+                : allCards
+                    .map(card => ({
+                        card,
+                        score: getMatchScore(card, movie),
+                    }))
+                    .filter(item => item.score >= 80)
+                    .sort((a, b) => b.score - a.score);
 
             if (!candidates.length) return [];
 
@@ -418,6 +479,7 @@ const candidates = exactMatches.length
 
             const servers = parseServers(movieHtml);
             console.log("[CUEVANA SERVERS DETECTED]", servers);
+
             const sources = [];
             const seen = new Set();
 
@@ -460,6 +522,7 @@ const candidates = exactMatches.length
                 checkAbort(signal);
 
                 const rawEmbed = parsePlayer(playerHtml);
+
                 console.log("[CUEVANA PLAYER EMBED]", {
                     language,
                     quality: server.quality,
@@ -467,12 +530,27 @@ const candidates = exactMatches.length
                     playerUrl: playerUrl.href,
                     rawEmbed,
                 });
+
                 if (!rawEmbed) continue;
 
                 const embed = normalizeEmbed(rawEmbed);
-                if (!embed || seen.has(embed.url)) continue;
 
-                seen.add(embed.url);
+                if (!embed) {
+                    console.info("[CUEVANA EMBED UNSUPPORTED]", {
+                        declaredHost: server.host,
+                        actualHost: (() => {
+                            try { return new URL(rawEmbed).hostname; }
+                            catch { return "invalid"; }
+                        })(),
+                    });
+                    continue;
+                }
+
+                // Keep identical links only once, but retain distinct embeds
+                // even when Cuevana labels them with the same cyberlocker.
+                const signature = `${language}|${server.quality}|${embed.url}`;
+                if (seen.has(signature)) continue;
+                seen.add(signature);
 
                 sources.push({
                     url: embed.url,
@@ -495,3 +573,12 @@ const candidates = exactMatches.length
 
 export const cuevanaProPlugin = createCuevanaProPlugin();
 
+export const cuevanaProInternals = {
+    STREAMWISH_EMBEDS,
+    STREAMTAPE_EMBEDS,
+    FILELIONS_EMBEDS,
+    FILELIONS_PATH,
+    normalizeEmbed,
+    parseServers,
+    parsePlayer,
+};

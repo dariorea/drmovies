@@ -102,3 +102,32 @@ test("descarta headers con saltos de línea", () => {
 
     assert.equal(result.length, 0);
 });
+
+
+test("conserva TTL del proveedor en fuentes resueltas", () => {
+    const result = normalizeResolverStreams({
+        streams: [{
+            url: "https://streamtape.com/get_video?id=AbCd1234&token=abcXYZ&stream=1",
+            kind: "mp4",
+            ttl: 120,
+        }],
+    });
+
+    assert.equal(result.length, 1);
+    assert.equal(result[0].format, "mp4");
+    assert.equal(result[0].deliveryType, "file");
+    assert.equal(result[0].providerTtl, 120);
+});
+
+test("descarta TTL del proveedor fuera del rango permitido", () => {
+    const result = normalizeResolverStreams({
+        streams: [{
+            url: "https://streamtape.com/get_video?id=AbCd1234&token=abcXYZ&stream=1",
+            kind: "mp4",
+            ttl: 90000,
+        }],
+    });
+
+    assert.equal(result.length, 1);
+    assert.equal("providerTtl" in result[0], false);
+});

@@ -226,20 +226,20 @@ async function requestUpstream(
         previousOrigin
     );
 
-    console.log("[STREAM UPSTREAM]", {
-        provider: source.provider,
-        pluginId: source.pluginId,
-        hostname: url.hostname,
-        pathname: url.pathname,
-        protocol: url.protocol,
-        status: result.response.statusCode,
-        contentType: result.response.headers["content-type"],
-        contentLength: result.response.headers["content-length"],
-        contentRange: result.response.headers["content-range"],
-        redirect: result.response.headers.location
-            ? "Sí"
-            : "No",
-    });
+    //console.log("[STREAM UPSTREAM]", {
+    //    provider: source.provider,
+    //    pluginId: source.pluginId,
+    //    hostname: url.hostname,
+    //    pathname: url.pathname,
+    //    protocol: url.protocol,
+    //    status: result.response.statusCode,
+    //    contentType: result.response.headers["content-type"],
+    //    contentLength: result.response.headers["content-length"],
+    //    contentRange: result.response.headers["content-range"],
+    //    redirect: result.response.headers.location
+    //        ? "Sí"
+    //        : "No",
+    //});
 
     const status = result.response.statusCode ?? 502;
 
@@ -369,11 +369,11 @@ function registerManifestResource(sessionId, resourceUrl, context) {
 
     // No imprimimos query strings: algunos proveedores incluyen tokens
     // temporales o credenciales en las URL de sus recursos.
-    console.log("[HLS RESOURCE REGISTERED]", {
-        resourceId,
-        context,
-        hostname: parsedUrl.hostname,
-    });
+    //console.log("[HLS RESOURCE REGISTERED]", {
+    //    resourceId,
+    //    context,
+    //    hostname: parsedUrl.hostname,
+    //});
 
     if (
         parsedUrl.hostname === "tiktokcdn.com" ||
@@ -1260,17 +1260,17 @@ export async function streamPlayback(req, res) {
             if (
                 isInvalidHlsResourceContentType(contentType)
             ) {
-                console.warn(
-                    "[HLS RESOURCE] Recurso multimedia inválido:",
-                    {
-                        resourceId: req.params.resourceId,
-                        provider: source.provider,
-                        pluginId: source.pluginId,
-                        hostname: new URL(resource.url).hostname,
-                        contentType,
-                        status: result.response.statusCode,
-                    }
-                );
+                //console.warn(
+                //    "[HLS RESOURCE] Recurso multimedia inválido:",
+                //    {
+                //        resourceId: req.params.resourceId,
+                //        provider: source.provider,
+                //        pluginId: source.pluginId,
+                //        hostname: new URL(resource.url).hostname,
+                //        contentType,
+                //        status: result.response.statusCode,
+                //    }
+                //);
     
                 result.response.destroy();
                 result.request.destroy();

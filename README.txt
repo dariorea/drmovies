@@ -1,61 +1,48 @@
-DRMovies - correccion de normalizador y fallback de Cuevana
+DRMovies - Correccion Cuevana Pro / VidHide Pro
 
-Archivos incluidos (rutas relativas a la raiz del proyecto):
+Archivos incluidos:
 
-backend/services/sources/playback-session.service.js
-backend/services/sources/playback-manager.service.js
-backend/services/sources/cuevana-hls-normalizer.service.js
-backend/controllers/playback.controller.js
-backend/routes/playback.routes.js
-frontend/src/components/MoviePlayer/MoviePlayer.tsx
+1) backend/plugins/providers/cuevanapro.plugin.js
+   - Agrega vidhidepro.com a los embeds VidHide permitidos.
+   - Normaliza www. antes de comprobar el host, manteniendo la allowlist cerrada.
 
-Instalacion
+2) backend/services/resolver/extractors/streamwish.extractor.js
+   - Agrega vidhidepro.com como host/mirror VidHide aceptado.
+   - Mantiene el host original como primer intento y despues prueba mirrors.
+   - Inspecciona playlists HLS master de forma recursiva (hasta dos niveles y ocho variantes por playlist).
+   - No considera una master valida solo porque apunte a un archivo .m3u8: comprueba la playlist hija.
+   - Acepta playlists mixtas que contengan al menos un segmento multimedia no publicitario.
+   - Rechaza playlists cuyas entradas de segmentos sean exclusivamente imagenes publicitarias.
+   - Devuelve al resolver solo URLs de playlist cuya cadena de variantes fue comprobada como reproducible.
 
-1. Hacer una copia de seguridad de esos seis archivos.
-2. Extraer este ZIP sobre la raiz de ~/Escritorio/zonaweb, conservando
-   las rutas. Desde la raiz del proyecto:
+3) frontend/src/components/MoviePlayer/MoviePlayer.tsx
+   - Corrige la ruta de configuracion Shaka a manifest.hls.sequenceMode.
+   - Evita repetir el mensaje/fallo final de fallback cuando Shaka emite el mismo 502 desde retry, error y catch.
 
-   unzip -o /ruta/al/drmovies-fallback-fix.zip -d .
+Instalacion desde la raiz ~/Escritorio/zonaweb:
 
-3. Comprobar el backend:
+  unzip -o ~/Descargas/drmovies-cuevana-vidhide-fix.zip -d .
 
-   cd ~/Escritorio/zonaweb/backend
-   node --check services/sources/playback-session.service.js
-   node --check services/sources/playback-manager.service.js
-   node --check services/sources/cuevana-hls-normalizer.service.js
-   node --check controllers/playback.controller.js
-   node --check routes/playback.routes.js
+Comprobacion backend:
 
-4. Comprobar/compilar el frontend:
+  cd backend
+  node --check plugins/providers/cuevanapro.plugin.js
+  node --check services/resolver/extractors/streamwish.extractor.js
 
-   cd ~/Escritorio/zonaweb/frontend
-   npm run build
+El archivo MoviePlayer.tsx se debe compilar desde frontend con:
 
-5. Levantar el proyecto usando el directorio temporal de /home:
+  cd frontend
+  npm run build
 
-   cd ~/Escritorio/zonaweb
-   TMPDIR="$HOME/.cache/drmovies/tmp" npm run dev
+Pruebas locales ejecutadas en este paquete:
+- vidhidepro.com reconocido por el extractor.
+- Orden de candidatos: host original primero, despues mirrors VidHide.
+- Playlist solo con anuncios: rechazada.
+- Playlist mixta con segmento multimedia: aceptada.
+- Master con una variante publicitaria y otra con video: aceptada.
+- Master cuyas variantes solo contienen anuncios: rechazada.
 
-Cambios
-
-- Se conserva el ID del servidor original incluso cuando el backend crea un
-  HLS derivado del resolver.
-- El endpoint POST /api/playback/sessions acepta excludeSourceIds.
-- El gestor devuelve los IDs que intentó durante la preparacion.
-- Al detectar HLS_EMPTY_MEDIA_PLAYLIST (4053) o la respuesta HTTP del backend
-  con code CUEVANA_EMPTY_PLAYLIST, MoviePlayer excluye esos servidores y
-  solicita otra sesion.
-- No se activa fallback por waiting, stalldetected, timeouts ordinarios ni
-  errores HTTP que no identifiquen especificamente una playlist vacia.
-- Al cambiar de fuente, cerrar la pelicula o desmontar MoviePlayer, se envia
-  DELETE /api/playback/sessions/:id para detener FFmpeg y eliminar temporales.
-- El normalizador limpia los estados fallidos y no deja un proceso viejo
-  ocupando el unico puesto de FFmpeg.
-
-Nota
-
-El fallback intentara las fuentes que Cuevana Pro haya entregado y que el
-resolver pueda preparar. Si todas devuelven playlists sin video reproducible,
-la pelicula seguira sin poder reproducirse; en ese caso habra que corregir la
-seleccion de variante HLS dentro del resolver (por ejemplo, no confundir una
-playlist de audio index-v1-a1.m3u8 con una playlist de video).
+Alcance:
+- No se habilitan Doodstream, FileMoon, VoeSX, Netu ni Vidara; requieren resolvers/extractores especificos.
+- No se modifica el filtro publicitario del backend.
+- Esto no garantiza que todas las peliculas tengan una variante con video; permite detectar y probar mejor las variantes que ya entrega StreamWish/VidHide.

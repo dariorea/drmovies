@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSource } from "./source-validator.service.js";
+import { normalizeSource, sourceValidatorInternals } from "./source-validator.service.js";
 
 describe("source validator - iframe", () => {
     it("acepta una fuente iframe oficial de Embed69", async () => {
@@ -269,4 +269,42 @@ describe("source validator - resolver StreamWish y VidHide", () => {
     });
 });
 
+});
+
+describe("source validator - resolver StreamTape", () => {
+    const { validateResolverUrl } = sourceValidatorInternals;
+
+    function isAllowed(urlValue) {
+        const url = new URL(urlValue);
+        const hostname = url.hostname.toLowerCase().replace(/^www\./, "");
+        return validateResolverUrl("streamtape", url, hostname);
+    }
+
+    it("acepta embeds StreamTape con las rutas /e/ y /v/", () => {
+        const urls = [
+            "https://streamtape.com/e/AbCd1234",
+            "https://streamtape.com/v/AbCd1234",
+            "https://www.streamtape.com/e/AbCd1234",
+            "https://strtape.cloud/e/AbCd1234",
+            "https://streamta.pe/v/AbCd1234",
+        ];
+
+        for (const url of urls) {
+            assert.equal(isAllowed(url), true, `Debió aceptar ${url}`);
+        }
+    });
+
+    it("rechaza dominios ajenos, rutas inválidas y parámetros", () => {
+        const urls = [
+            "https://notstreamtape.com/e/AbCd1234",
+            "https://streamtape.com/watch/AbCd1234",
+            "https://streamtape.com/e/AbCd1234?redirect=example.com",
+            "https://streamtape.com:8443/e/AbCd1234",
+            "http://streamtape.com/e/AbCd1234",
+        ];
+
+        for (const url of urls) {
+            assert.equal(isAllowed(url), false, `Debió rechazar ${url}`);
+        }
+    });
 });

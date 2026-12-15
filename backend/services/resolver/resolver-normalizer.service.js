@@ -126,7 +126,7 @@ export function normalizeResolverStreams(
 
         if (!headers) continue;
 
-        normalized.push({
+        const normalizedStream = {
             url: new URL(stream.url).toString(),
             quality:
                 typeof stream.quality === "string"
@@ -145,7 +145,19 @@ export function normalizeResolverStreams(
             headers,
             requiresProxy: true,
             deliveryType: format === "hls" ? "hls" : "file",
-        });
+        };
+
+        const providerTtl = stream.providerTtl ?? stream.ttl;
+
+        if (
+            Number.isInteger(providerTtl) &&
+            providerTtl > 0 &&
+            providerTtl <= 86400
+        ) {
+            normalizedStream.providerTtl = providerTtl;
+        }
+
+        normalized.push(normalizedStream);
     }
 
     return normalized;

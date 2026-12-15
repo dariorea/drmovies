@@ -1,4 +1,12 @@
 import {
+    filelionsExtractor,
+} from "./extractors/filelions.extractor.js";
+
+import {
+    streamtapeExtractor,
+} from "./extractors/streamtape.extractor.js";
+
+import {
     streamwishExtractor,
 } from "./extractors/streamwish.extractor.js";
 
@@ -11,6 +19,8 @@ import {
 } from "./resolver-normalizer.service.js";
 
 const extractors = [
+    filelionsExtractor,
+    streamtapeExtractor,
     streamwishExtractor,
     vimeosExtractor,
 ];
@@ -28,6 +38,7 @@ function createResolverDispatcher({
         async resolveEmbed(value, {
             signal,
             provider = "Resolver",
+            resolverId = null,
         } = {}) {
             if (signal?.aborted) {
                 throw createAbortError();
@@ -41,12 +52,23 @@ function createResolverDispatcher({
                 };
             }
 
-            const extractor = availableExtractors.find(
-                (item) =>
-                    item &&
-                    typeof item.match === "function" &&
-                    item.match(value),
-            );
+            // When the source declares a resolver, honor that exact ID.
+            // This avoids routing overlapping VidHide/FileLions hosts through
+            // whichever extractor happens to appear first in the array.
+            const extractor = resolverId
+                ? availableExtractors.find(
+                    item =>
+                        item &&
+                        item.id === resolverId &&
+                        typeof item.match === "function" &&
+                        item.match(value)
+                )
+                : availableExtractors.find(
+                    item =>
+                        item &&
+                        typeof item.match === "function" &&
+                        item.match(value)
+                );
 
             if (!extractor) {
                 return {
@@ -67,7 +89,7 @@ function createResolverDispatcher({
 
             const result = await extractor.resolve(
                 normalizedUrl,
-                { signal },
+                { signal }
             );
 
             if (signal?.aborted) {
@@ -76,7 +98,7 @@ function createResolverDispatcher({
 
             const streams = normalizeResolverStreams(
                 result,
-                { provider },
+                { provider }
             );
 
             return {

@@ -26,6 +26,8 @@ import {
 const ALLOWED_RESOLVERS = new Set([
     "vimeos",
     "streamwish",
+    "filelions",
+    "streamtape",
 ]);
 
 function canUseInternalProxy(source) {
@@ -119,17 +121,11 @@ export async function prepareMoviePlayback({
     let proxyRequiredCount = 0;
     const attemptedSourceIds = [];
 
-    for (
-        let index = 0;
-        index < candidates.length;
-        index++
-    ) {
+    for (let index = 0; index < candidates.length; index++) {
         const publicCandidate = candidates[index];
         attemptedSourceIds.push(publicCandidate.id);
 
-        const storedSource = getStoredSource(
-            publicCandidate.id
-        );
+        const storedSource = getStoredSource(publicCandidate.id);
 
         if (!storedSource) {
             continue;
@@ -141,18 +137,17 @@ export async function prepareMoviePlayback({
             id: publicCandidate.id,
         };
 
-        console.log(
-            "[PLAYBACK MANAGER] Fuente candidata:",
-            {
-                id: candidate.id,
-                provider: candidate.provider,
-                status: candidate.status,
-                requiresProxy: candidate.requiresProxy,
-                deliveryType: candidate.deliveryType,
-                format: candidate.format,
-                hasUrl: typeof candidate.url === "string",
-            }
-        );
+        console.log("[PLAYBACK MANAGER] Fuente candidata:", {
+            id: candidate.id,
+            provider: candidate.provider,
+            server: candidate.server,
+            status: candidate.status,
+            requiresProxy: candidate.requiresProxy,
+            deliveryType: candidate.deliveryType,
+            format: candidate.format,
+            resolverId: candidate.resolverId ?? null,
+            hasUrl: typeof candidate.url === "string",
+        });
 
         // Fuentes que necesitan resolución externa.
         if (candidate.deliveryType === "resolver") {
@@ -173,37 +168,43 @@ export async function prepareMoviePlayback({
             }
 
             try {
-                console.log(
-                    "[PLAYBACK MANAGER] Resolviendo fuente:",
-                    {
-                        provider: candidate.provider,
-                        resolverId: candidate.resolverId,
-                        server: candidate.server,
-                    }
-                );
+                console.log("[PLAYBACK MANAGER] Resolviendo fuente:", {
+                    provider: candidate.provider,
+                    resolverId: candidate.resolverId,
+                    server: candidate.server,
+                });
 
                 const resolved = await resolveEmbed(
                     candidate.url,
                     {
                         provider:
-                            candidate.resolverProvider ||
-                            candidate.provider,
+                            candidate.resolverProvider || candidate.provider,
+                        resolverId: candidate.resolverId,
                     }
                 );
 
-                const hlsStream = resolved.streams.find(
+                const playableStream = resolved.streams.find(
                     stream =>
-                        stream.format === "hls" &&
-                        stream.deliveryType === "hls" &&
-                        stream.requiresProxy === true
+                        stream.requiresProxy === true &&
+                        (
+                            (
+                                stream.format === "hls" &&
+                                stream.deliveryType === "hls"
+                            ) ||
+                            (
+                                stream.format === "mp4" &&
+                                stream.deliveryType === "file"
+                            )
+                        )
                 );
 
-                if (!hlsStream) {
+                if (!playableStream) {
                     console.warn(
-                        "[PLAYBACK MANAGER] El resolver no devolvió HLS válido:",
+                        "[PLAYBACK MANAGER] El resolver no devolvió un stream compatible:",
                         {
                             provider: candidate.provider,
                             resolverId: candidate.resolverId,
+                            extractorId: resolved.extractorId,
                             error: resolved.error || "no_streams",
                         }
                     );
@@ -211,32 +212,36 @@ export async function prepareMoviePlayback({
                 }
 
                 const normalizedSource = await normalizeSource({
-                    ...hlsStream,
+                    ...playableStream,
                     tmdbId: id,
                     pluginId: candidate.pluginId,
                     provider: candidate.provider,
                     server:
-                        candidate.server ||
-                        hlsStream.server,
+                        candidate.server || playableStream.server,
                     quality:
                         candidate.quality &&
                         candidate.quality !== "Desconocida"
                             ? candidate.quality
-                            : hlsStream.quality,
+                            : playableStream.quality,
                     language:
                         candidate.language &&
                         candidate.language !== "Desconocido"
                             ? candidate.language
-                            : hlsStream.language,
-                    format: "hls",
-                    deliveryType: "hls",
+                            : playableStream.language,
+                    format: playableStream.format,
+                    deliveryType: playableStream.deliveryType,
+                    providerTtl: playableStream.providerTtl,
                     requiresProxy: true,
                     status: "proxy_required",
                 });
 
                 if (!normalizedSource) {
                     console.warn(
-                        "[PLAYBACK MANAGER] El HLS derivado no superó la validación"
+                        "[PLAYBACK MANAGER] El stream derivado no superó la validación:",
+                        {
+                            format: playableStream.format,
+                            deliveryType: playableStream.deliveryType,
+                        }
                     );
                     continue;
                 }
@@ -248,16 +253,15 @@ export async function prepareMoviePlayback({
                     status: "proxy_required",
                 });
 
-                console.log(
-                    "[PLAYBACK MANAGER] HLS derivado guardado:",
-                    {
-                        sourceId: derivedSourceId,
-                        originalSourceId: candidate.id,
-                        provider: candidate.provider,
-                        quality: normalizedSource.quality,
-                        language: normalizedSource.language,
-                    }
-                );
+                console.log("[PLAYBACK MANAGER] Stream derivado guardado:", {
+                    sourceId: derivedSourceId,
+                    originalSourceId: candidate.id,
+                    provider: candidate.provider,
+                    format: normalizedSource.format,
+                    deliveryType: normalizedSource.deliveryType,
+                    quality: normalizedSource.quality,
+                    language: normalizedSource.language,
+                });
 
                 const session = createPlaybackSession(
                     derivedSourceId,
@@ -342,9 +346,7 @@ export async function prepareMoviePlayback({
             let healthStatus = candidate.status;
 
             if (healthStatus !== "available") {
-                const health = await checkSourceHealth(
-                    candidate.id
-                );
+                const health = await checkSourceHealth(candidate.id);
                 healthStatus = health.status;
             }
 

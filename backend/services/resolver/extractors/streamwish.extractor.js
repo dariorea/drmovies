@@ -25,6 +25,7 @@ const WISH_MIRRORS = [
 ];
 
 const VIDHIDE_MIRRORS = [
+    "vidhidepro.com",
     "callistanise.com",
     "morencius.com",
     "smoothpre.com",
@@ -56,6 +57,8 @@ const PROBE_MS = 4000;
 const MAX_REDIRECTS = 3;
 const MAX_PAGE_BYTES = 2 * 1024 * 1024;
 const MAX_PLAYLIST_BYTES = 128 * 1024;
+const MAX_PLAYLIST_DEPTH = 2;
+const MAX_VARIANTS_TO_PROBE = 8;
 
 const GATE =
     /Page is loading, please wait|<title>Loading\.\.\.<\/title>|captcha|verify you are human|checking your browser/i;
@@ -148,12 +151,9 @@ function candidates(value) {
             `https://${host}/${isVidHide ? "v" : "e"}/${encodeURIComponent(id)}`
         );
 
-    const result =
-        isVidHide && !mirrors.includes(own)
-            ? [...alternatives, value]
-            : [value, ...alternatives];
-
-    return result.slice(0, MAX_TRIES);
+    // Siempre probamos primero el host original. Los mirrors se prueban
+    // después, sin que MAX_TRIES pueda dejar afuera al enlace entregado.
+    return [value, ...alternatives].slice(0, MAX_TRIES);
 }
 
 function extractPackedScript(html) {
@@ -302,8 +302,10 @@ function isImageResourceUrl(rawUrl, baseUrl) {
     }
 }
 
-function hasPlayableHlsContent(body, playlistUrl) {
-    if (typeof body !== "string") return false;
+function inspectHlsPlaylist(body, playlistUrl) {
+    if (typeof body !== "string") {
+        return null;
+    }
 
     const lines = body
         .split(/\r?\n/)
@@ -311,20 +313,24 @@ function hasPlayableHlsContent(body, playlistUrl) {
         .filter(Boolean);
 
     if (!lines.length || lines[0] !== "#EXTM3U") {
-        return false;
+        return null;
     }
 
     let expectsVariant = false;
     let expectsSegment = false;
+    let hasPlayableSegments = false;
+    const variantUrls = [];
 
     for (const line of lines) {
         if (line.startsWith("#EXT-X-STREAM-INF:")) {
             expectsVariant = true;
+            expectsSegment = false;
             continue;
         }
 
         if (line.startsWith("#EXTINF:")) {
             expectsSegment = true;
+            expectsVariant = false;
             continue;
         }
 
@@ -332,24 +338,87 @@ function hasPlayableHlsContent(body, playlistUrl) {
             continue;
         }
 
-        // Una URI solo cuenta si corresponde a una variante
-        // o a un segmento y no es una imagen publicitaria.
-        if (expectsVariant || expectsSegment) {
-            if (!isImageResourceUrl(line, playlistUrl)) {
-                return true;
+        if (expectsVariant) {
+            expectsVariant = false;
+
+            try {
+                const variantUrl = new URL(line, playlistUrl);
+
+                // Solo sondeamos variantes HTTPS sin credenciales ni puertos
+                // explícitos. La petición posterior vuelve a pasar por requestText.
+                if (
+                    variantUrl.protocol === "https:" &&
+                    !variantUrl.username &&
+                    !variantUrl.password &&
+                    !variantUrl.port &&
+                    !isImageResourceUrl(variantUrl.href, playlistUrl)
+                ) {
+                    variantUrls.push(variantUrl.href);
+                }
+            } catch {
+                // Ignoramos referencias de variantes malformadas.
             }
 
-            expectsVariant = false;
+            continue;
+        }
+
+        if (expectsSegment) {
             expectsSegment = false;
+
+            if (!isImageResourceUrl(line, playlistUrl)) {
+                hasPlayableSegments = true;
+            }
         }
     }
 
-    return false;
+    return {
+        variantUrls: [...new Set(variantUrls)].slice(
+            0,
+            MAX_VARIANTS_TO_PROBE
+        ),
+        hasPlayableSegments,
+    };
 }
 
-async function askPlaylist(value, referer, signal, request = requestText) {
+function hasPlayableHlsContent(body, playlistUrl) {
+    const playlist = inspectHlsPlaylist(body, playlistUrl);
+
+    // Un master por sí solo no demuestra que haya video. Sus variantes
+    // deben comprobarse individualmente en askPlaylist().
+    return Boolean(playlist?.hasPlayableSegments);
+}
+
+async function askPlaylist(
+    value,
+    referer,
+    signal,
+    request = requestText,
+    depth = 0,
+    visited = new Set()
+) {
+    if (signal?.aborted) {
+        const error = new Error("Resolución cancelada");
+        error.code = "RESOLVER_ABORTED";
+        throw error;
+    }
+
+    let normalizedUrl;
+
     try {
-        const response = await request(value, {
+        normalizedUrl = new URL(value).href;
+    } catch {
+        return false;
+    }
+
+    if (visited.has(normalizedUrl)) {
+        return false;
+    }
+
+    const nextVisited = new Set(visited);
+    nextVisited.add(normalizedUrl);
+
+    try {
+        const response = await request(normalizedUrl, {
             timeoutMs: PROBE_MS,
             maxBytes: MAX_PLAYLIST_BYTES,
             signal,
@@ -366,7 +435,58 @@ async function askPlaylist(value, referer, signal, request = requestText) {
             return false;
         }
 
-        return hasPlayableHlsContent(response.body, value);
+        const playlist = inspectHlsPlaylist(
+            response.body,
+            normalizedUrl
+        );
+
+        if (!playlist) return false;
+
+        // Una playlist media con al menos un segmento no publicitario es válida.
+        if (playlist.hasPlayableSegments) {
+            return true;
+        }
+
+        // Si es un master, inspeccionamos sus variantes. No damos por válida
+        // una URI .m3u8 solo por no tener extensión de imagen: la playlist hija
+        // también debe contener segmentos multimedia reales.
+        if (playlist.variantUrls.length > 0) {
+            if (depth >= MAX_PLAYLIST_DEPTH) {
+                return false;
+            }
+
+            const results = await Promise.all(
+                playlist.variantUrls.map(variantUrl =>
+                    askPlaylist(
+                        variantUrl,
+                        normalizedUrl,
+                        signal,
+                        request,
+                        depth + 1,
+                        nextVisited
+                    )
+                )
+            );
+
+            if (results.some(result => result === true)) {
+                return true;
+            }
+
+            if (results.some(result => result === FAILING)) {
+                return FAILING;
+            }
+
+            if (
+                results.length > 0 &&
+                results.every(result => result === REFUSED || result === FAILING)
+            ) {
+                return REFUSED;
+            }
+        }
+
+        // Playlist válida, pero no contiene segmentos de video utilizables.
+        return false;
+
     } catch (error) {
         if (error?.code === "RESOLVER_ABORTED" || signal?.aborted) {
             throw error;
@@ -411,7 +531,9 @@ async function probeMasters(urls, referer, signal, request = requestText) {
 
             return score(a) - score(b) || a.index - b.index;
         })
-        .map((item) => item.url);
+        // No devolvemos masters que fueron probados y quedaron solo con anuncios.
+        .filter(item => item.result === true)
+        .map(item => item.url);
 
         const allRefused = results.every(
             (result) => result === REFUSED || result === FAILING
@@ -655,6 +777,10 @@ export const streamwishInternals = {
     extractPackedScript,
     playerLinks,
     inFamily,
+    isImageResourceUrl,
+    inspectHlsPlaylist,
+    hasPlayableHlsContent,
+    askPlaylist,
     probeMasters,
     tryPage,
     resolve,

@@ -9,6 +9,10 @@ import {
     vimeosExtractor,
 } from "./extractors/vimeos.extractor.js";
 
+import {
+    streamtapeExtractor,
+} from "./extractors/streamtape.extractor.js";
+
 function createFakeExtractor(overrides = {}) {
     return {
         id: "fake-extractor",
@@ -337,4 +341,50 @@ test("resolver dispatcher", async (t) => {
         assert.deepEqual(result.streams, []);
     });
 
+});
+
+
+test("resolver dispatcher normalizes StreamTape MP4 as an internal file stream", async () => {
+    const extractor = {
+        ...streamtapeExtractor,
+        async resolve(url) {
+            return {
+                streams: [{
+                    url: "https://streamtape.com/get_video?id=AbCd1234&token=abcXYZ&stream=1",
+                    kind: "mp4",
+                    quality: "Desconocida",
+                    lang: "Latino",
+                    server: "StreamTape",
+                    referer: url,
+                    ttl: 180,
+                }],
+                error: null,
+            };
+        },
+    };
+
+    const dispatcher = createResolverDispatcher({
+        extractors: [extractor],
+    });
+
+    const result = await dispatcher.resolveEmbed(
+        "https://streamtape.com/e/AbCd1234",
+        {
+            provider: "Cuevana Pro",
+            resolverId: "streamtape",
+        }
+    );
+
+    assert.equal(result.extractorId, "streamtape");
+    assert.equal(result.error, null);
+    assert.equal(result.streams.length, 1);
+    assert.equal(result.streams[0].format, "mp4");
+    assert.equal(result.streams[0].deliveryType, "file");
+    assert.equal(result.streams[0].requiresProxy, true);
+    assert.equal(result.streams[0].provider, "Cuevana Pro");
+    assert.equal(result.streams[0].providerTtl, 180);
+    assert.equal(
+        result.streams[0].headers.Referer,
+        "https://streamtape.com/e/AbCd1234"
+    );
 });

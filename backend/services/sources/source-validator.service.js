@@ -3,11 +3,23 @@ import ipaddr from "ipaddr.js";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
+import {
+    FILELIONS_HOSTS,
+} from "../resolver/extractors/filelions.extractor.js";
+
+import {
+    STREAMTAPE_HOSTS,
+} from "../resolver/resolver-hosts.constants.js";
+
 const SUPPORTED_FORMATS = new Set(["mp4", "hls", "dash"]);
 
 const RESOLVER_HOSTS = {
     vimeos: {
         hosts: new Set(["vimeos.net"]),
+    },
+
+    streamtape: {
+        hosts: STREAMTAPE_HOSTS,
     },
 
     streamwish: {
@@ -27,6 +39,8 @@ const RESOLVER_HOSTS = {
         ]),
     },
 };
+
+const FILELIONS_PATH = /^\/(?:s|v|f|d|e|embed|file|download)\/[a-zA-Z0-9$_.:-]+(?:\/[a-zA-Z0-9$_.:-]+)*\/?$/i;
 
 const ALLOWED_HEADERS = {
     referer: "Referer",
@@ -48,7 +62,6 @@ const QUALITY_ORDER = {
 export function isPublicIP(address) {
     try {
         const parsed = ipaddr.process(address);
-
         return parsed.range() === "unicast";
     } catch {
         return false;
@@ -136,6 +149,19 @@ function validateResolverUrl(resolverId, url, hostname) {
         );
     }
 
+    if (resolverId === "streamtape") {
+        return (
+            url.protocol === "https:" &&
+            RESOLVER_HOSTS.streamtape.hosts.has(hostname) &&
+            !url.username &&
+            !url.password &&
+            !url.port &&
+            /^\/(?:e|v)\/[a-zA-Z0-9_-]{4,128}\/?$/i.test(url.pathname) &&
+            !url.search &&
+            !url.hash
+        );
+    }
+
     if (resolverId === "streamwish") {
         const isWish = RESOLVER_HOSTS.streamwish.wish.has(hostname);
         const isVidHide = RESOLVER_HOSTS.streamwish.vidhide.has(hostname);
@@ -144,11 +170,24 @@ function validateResolverUrl(resolverId, url, hostname) {
             return false;
         }
 
-        const expectedPath = isWish ? /^\/e\/[a-zA-Z0-9_-]+\/?$/ : /^\/v\/[a-zA-Z0-9_-]+\/?$/;
+        const expectedPath = isWish
+            ? /^\/e\/[a-zA-Z0-9_-]+\/?$/
+            : /^\/v\/[a-zA-Z0-9_-]+\/?$/;
 
         return (
             url.protocol === "https:" &&
             expectedPath.test(url.pathname) &&
+            !url.search &&
+            !url.hash
+        );
+    }
+
+    if (resolverId === "filelions") {
+        return (
+            url.protocol === "https:" &&
+            FILELIONS_HOSTS.has(hostname) &&
+            FILELIONS_PATH.test(url.pathname) &&
+            !url.pathname.split("/").some(part => part === "..") &&
             !url.search &&
             !url.hash
         );
@@ -185,6 +224,9 @@ export async function normalizeSource(source) {
     const hostname = url.hostname
         .toLowerCase()
         .replace(/\.$/, "");
+
+    // www. solo se elimina para comparar contra allowlists explícitas.
+    const resolverHostname = hostname.replace(/^www\./, "");
 
     if (!hostname || isIP(hostname)) {
         return null;
@@ -227,16 +269,20 @@ export async function normalizeSource(source) {
         format === "resolver" ||
         deliveryType === "resolver";
 
-        if (isResolver) {
-            if (
-                format !== "resolver" ||
-                deliveryType !== "resolver" ||
-                source.requiresProxy !== true ||
-                !validateResolverUrl(source.resolverId, url, hostname)
-            ) {
-                return null;
-            }
-        } else if (format === "iframe" || deliveryType === "iframe") {
+    if (isResolver) {
+        if (
+            format !== "resolver" ||
+            deliveryType !== "resolver" ||
+            source.requiresProxy !== true ||
+            !validateResolverUrl(
+                source.resolverId,
+                url,
+                resolverHostname
+            )
+        ) {
+            return null;
+        }
+    } else if (format === "iframe" || deliveryType === "iframe") {
         const isValidEmbed69 =
             format === "iframe" &&
             deliveryType === "iframe" &&
@@ -291,7 +337,7 @@ export async function normalizeSource(source) {
 
     if (isResolver) {
         normalized.resolverId = source.resolverId;
-    
+
         normalized.resolverProvider =
             typeof source.resolverProvider === "string" &&
             source.resolverProvider.trim()
@@ -305,3 +351,7 @@ export async function normalizeSource(source) {
 export function getQualityScore(quality) {
     return QUALITY_ORDER[String(quality).toLowerCase()] ?? -1;
 }
+
+export const sourceValidatorInternals = {
+    validateResolverUrl,
+};
