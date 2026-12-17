@@ -1,4 +1,4 @@
-import http from "node:http";
+ import http from "node:http";
 import https from "node:https";
 import { lookup as dnsLookup } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -16,6 +16,7 @@ const ALLOWED_HEADERS = {
     "user-agent": "User-Agent",
     accept: "Accept",
     "accept-language": "Accept-Language",
+    "content-type": "Content-Type",
 };
 
 function createError(code, message = code) {
@@ -90,6 +91,15 @@ function normalizeHeaders(headers = {}) {
             continue;
         }
 
+        if (name === "content-type") {
+            if (value.toLowerCase() !== "application/x-www-form-urlencoded") {
+                throw createError("UNSUPPORTED_RESOLVER_CONTENT_TYPE");
+            }
+
+            normalized[canonicalName] = "application/x-www-form-urlencoded";
+            continue;
+        }
+
         normalized[canonicalName] = value;
     }
 
@@ -139,7 +149,6 @@ function normalizeResolverHostname(rawHostname) {
         .toLowerCase()
         .replace(/\.$/, "");
 
-    // WHATWG URL devuelve los IPv6 literales entre corchetes.
     if (hostname.startsWith("[") && hostname.endsWith("]")) {
         hostname = hostname.slice(1, -1);
     }
@@ -190,9 +199,6 @@ async function validateTarget(value) {
         throw createError("UNSUPPORTED_RESOLVER_PROTOCOL");
     }
 
-    // Se mantienen bloqueadas las credenciales y los puertos no estándar.
-    // Los puertos web predeterminados quedan normalizados por URL y no
-    // aparecen en url.port.
     if (url.username || url.password || url.port) {
         throw createError("INVALID_RESOLVER_URL");
     }
@@ -209,8 +215,6 @@ async function validateTarget(value) {
 
     const ipVersion = isIP(hostname);
 
-    // Se aceptan IP públicas literales, pero nunca se omite la
-    // comprobación de rangos privados o reservados.
     if (ipVersion) {
         if (!isPublicIP(hostname)) {
             console.warn("[RESOLVER TARGET REJECTED]", {
@@ -227,8 +231,6 @@ async function validateTarget(value) {
         };
     }
 
-    // No existe allowlist de proveedores: cualquier FQDN válido,
-    // incluidos dominios nuevos, CDNs y subdominios, puede continuar.
     if (!isValidResolverDnsName(hostname)) {
         console.warn("[RESOLVER TARGET REJECTED]", {
             hostname,
@@ -248,8 +250,6 @@ async function validateTarget(value) {
         throw createError("RESOLVER_DNS_FAILED");
     }
 
-    // Si una sola respuesta DNS es privada o reservada, se bloquea
-    // el host completo para evitar DNS mixto o respuestas usadas para SSRF.
     if (
         !addresses.length ||
         addresses.some(entry => !isPublicIP(entry.address))
@@ -269,6 +269,7 @@ async function validateTarget(value) {
         family: isIP(selected.address),
     };
 }
+
 function requestOnce(
     url,
     address,
@@ -283,9 +284,7 @@ function requestOnce(
     }
 ) {
     return new Promise((resolve, reject) => {
-        const transport = url.protocol === "https:"
-            ? https
-            : http;
+        const transport = url.protocol === "https:" ? https : http;
 
         let settled = false;
         let totalBytes = 0;
@@ -293,18 +292,12 @@ function requestOnce(
 
         const finish = (error, result) => {
             if (settled) return;
-
             settled = true;
 
-            if (signal) {
-                signal.removeEventListener("abort", onAbort);
-            }
+            if (signal) signal.removeEventListener("abort", onAbort);
 
-            if (error) {
-                reject(error);
-            } else {
-                resolve(result);
-            }
+            if (error) reject(error);
+            else resolve(result);
         };
 
         const onAbort = () => {
@@ -316,76 +309,52 @@ function requestOnce(
             headers: {
                 ...headers,
                 ...(method === "POST"
-                    ? {
-                        "Content-Length": body.length,
-                    }
+                    ? { "Content-Length": body.length }
                     : {}),
             },
-
             lookup: (_hostname, options, callback) => {
                 if (options?.all) {
-                    callback(null, [
-                        { address, family },
-                    ]);
+                    callback(null, [{ address, family }]);
                     return;
                 }
-
                 callback(null, address, family);
             },
         }, res => {
             const responseHeaders = res.headers;
             const statusCode = res.statusCode || 0;
-
-            const isRedirect = [
-                301,
-                302,
-                303,
-                307,
-                308,
-            ].includes(statusCode);
+            const isRedirect = [301, 302, 303, 307, 308].includes(statusCode);
 
             res.on("error", error => finish(error));
 
             if (isRedirect) {
                 res.resume();
-
-                res.on("end", () => {
-                    finish(null, {
-                        statusCode,
-                        headers: responseHeaders,
-                        body: Buffer.alloc(0),
-                        url: url.toString(),
-                    });
-                });
-
+                res.on("end", () => finish(null, {
+                    statusCode,
+                    headers: responseHeaders,
+                    body: Buffer.alloc(0),
+                    url: url.toString(),
+                }));
                 return;
             }
 
             res.on("data", chunk => {
                 totalBytes += chunk.length;
-
                 if (totalBytes > maxBytes) {
-                    res.destroy(
-                        createError("RESOLVER_RESPONSE_TOO_LARGE")
-                    );
+                    res.destroy(createError("RESOLVER_RESPONSE_TOO_LARGE"));
                     return;
                 }
-
                 chunks.push(chunk);
             });
 
-            res.on("end", () => {
-                finish(null, {
-                    statusCode,
-                    headers: responseHeaders,
-                    body: Buffer.concat(chunks),
-                    url: url.toString(),
-                });
-            });
+            res.on("end", () => finish(null, {
+                statusCode,
+                headers: responseHeaders,
+                body: Buffer.concat(chunks),
+                url: url.toString(),
+            }));
         });
 
         req.on("error", error => finish(error));
-
         req.setTimeout(timeoutMs, () => {
             req.destroy(createError("RESOLVER_TIMEOUT"));
         });
@@ -395,15 +364,13 @@ function requestOnce(
                 onAbort();
                 return;
             }
-
-            signal.addEventListener("abort", onAbort, {
-                once: true,
-            });
+            signal.addEventListener("abort", onAbort, { once: true });
         }
 
         req.end(method === "POST" ? body : undefined);
     });
 }
+
 export async function requestBuffer(
     value,
     {
@@ -422,26 +389,21 @@ export async function requestBuffer(
     const normalizedHeaders = normalizeHeaders(headers);
 
     if (
-        !Number.isInteger(timeoutMs) ||
-        timeoutMs < 1000 ||
-        timeoutMs > 30000
+        normalizedHeaders["Content-Type"] &&
+        normalizedMethod !== "POST"
     ) {
+        throw createError("RESOLVER_CONTENT_TYPE_REQUIRES_POST");
+    }
+
+    if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) {
         throw createError("INVALID_RESOLVER_TIMEOUT");
     }
 
-    if (
-        !Number.isInteger(maxBytes) ||
-        maxBytes < 1 ||
-        maxBytes > 10 * 1024 * 1024
-    ) {
+    if (!Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > 10 * 1024 * 1024) {
         throw createError("INVALID_RESOLVER_MAX_BYTES");
     }
 
-    if (
-        !Number.isInteger(maxRedirects) ||
-        maxRedirects < 0 ||
-        maxRedirects > 5
-    ) {
+    if (!Number.isInteger(maxRedirects) || maxRedirects < 0 || maxRedirects > 5) {
         throw createError("INVALID_RESOLVER_REDIRECT_LIMIT");
     }
 
@@ -455,13 +417,9 @@ export async function requestBuffer(
     let currentBody = normalizedBody;
 
     for (let redirectCount = 0; ; redirectCount++) {
-        if (signal?.aborted) {
-            throw createError("RESOLVER_ABORTED");
-        }
+        if (signal?.aborted) throw createError("RESOLVER_ABORTED");
 
-        // Cada destino, incluido cada salto de redirección, se valida.
         const target = await validateTarget(currentUrl);
-
         const response = await requestOnce(
             target.url,
             target.address,
@@ -476,44 +434,22 @@ export async function requestBuffer(
             }
         );
 
-        const isRedirect = [
-            301,
-            302,
-            303,
-            307,
-            308,
-        ].includes(response.statusCode);
-
-        if (isRedirect && redirect === "manual") {
-            return response;
-        }
-
-        if (!isRedirect) {
-            return response;
-        }
+        const isRedirect = [301, 302, 303, 307, 308].includes(response.statusCode);
+        if (isRedirect && redirect === "manual") return response;
+        if (!isRedirect) return response;
 
         const location = response.headers.location;
-
-        if (!location) {
-            throw createError("RESOLVER_REDIRECT_WITHOUT_LOCATION");
-        }
-
-        if (redirectCount >= maxRedirects) {
-            throw createError("RESOLVER_TOO_MANY_REDIRECTS");
-        }
+        if (!location) throw createError("RESOLVER_REDIRECT_WITHOUT_LOCATION");
+        if (redirectCount >= maxRedirects) throw createError("RESOLVER_TOO_MANY_REDIRECTS");
 
         let nextUrl;
-
         try {
             nextUrl = new URL(location, target.url);
         } catch {
             throw createError("INVALID_RESOLVER_REDIRECT");
         }
 
-        if (
-            target.url.protocol === "https:" &&
-            nextUrl.protocol !== "https:"
-        ) {
+        if (target.url.protocol === "https:" && nextUrl.protocol !== "https:") {
             throw createError("RESOLVER_HTTPS_DOWNGRADE");
         }
 
@@ -522,7 +458,6 @@ export async function requestBuffer(
             delete currentHeaders.Origin;
         }
 
-        // Un POST no debe reenviarse automáticamente a otro destino.
         if (currentMethod === "POST") {
             throw createError("RESOLVER_POST_REDIRECT_BLOCKED");
         }

@@ -1,0 +1,108 @@
+diff --git a/backend/services/resolver/resolver-hosts.constants.js b/backend/services/resolver/resolver-hosts.constants.js
+index 0000000..1111111 100644
+--- a/backend/services/resolver/resolver-hosts.constants.js
++++ b/backend/services/resolver/resolver-hosts.constants.js
+@@ -11,3 +11,7 @@ export const STREAMTAPE_HOSTS = new Set([
+     "scloud.online",
+     "stape.fun",
+ ]);
++
++export const FASTREAM_HOSTS = new Set([
++    "fastream.to",
++]);
+diff --git a/backend/services/resolver/resolver-dispatcher.service.js b/backend/services/resolver/resolver-dispatcher.service.js
+index 0000000..1111111 100644
+--- a/backend/services/resolver/resolver-dispatcher.service.js
++++ b/backend/services/resolver/resolver-dispatcher.service.js
+@@ -1,4 +1,8 @@
++import {
++    fastreamExtractor,
++} from "./extractors/fastream.extractor.js";
++
+ import {
+     filelionsExtractor,
+ } from "./extractors/filelions.extractor.js";
+@@ -21,6 +25,7 @@ import {
+ } from "./resolver-normalizer.service.js";
+ 
+ const extractors = [
++    fastreamExtractor,
+     filelionsExtractor,
+     streamtapeExtractor,
+     streamwishExtractor,
+@@ -39,6 +44,7 @@ function createResolverDispatcher({
+             async resolveEmbed(value, {
+                 signal,
+                 provider = "Resolver",
+                 resolverId = null,
++                referer = null,
+             } = {}) {
+@@ -87,7 +93,7 @@ function createResolverDispatcher({
+ 
+             const result = await extractor.resolve(
+                 normalizedUrl,
+-                { signal }
++                { signal, referer }
+             );
+
+diff --git a/backend/services/sources/source-validator.service.js b/backend/services/sources/source-validator.service.js
+index 0000000..1111111 100644
+--- a/backend/services/sources/source-validator.service.js
++++ b/backend/services/sources/source-validator.service.js
+@@ -9,6 +9,7 @@ import {
+     STREAMTAPE_HOSTS,
++    FASTREAM_HOSTS,
+ } from "../resolver/resolver-hosts.constants.js";
+ 
+ const SUPPORTED_FORMATS = new Set(["mp4", "hls", "dash"]);
+ 
+ const RESOLVER_HOSTS = {
+@@ -22,6 +26,10 @@ const RESOLVER_HOSTS = {
+         hosts: STREAMTAPE_HOSTS,
+     },
+ 
++    fastream: {
++        hosts: FASTREAM_HOSTS,
++    },
++
+     streamwish: {
+         wish: new Set([
+             "streamwish.to",
+@@ -146,6 +154,17 @@ function validateResolverUrl(resolverId, url, hostname) {
+         );
+     }
+ 
++    if (resolverId === "fastream") {
++        return (
++            url.protocol === "https:" &&
++            RESOLVER_HOSTS.fastream.hosts.has(hostname) &&
++            /^\/embed-[a-zA-Z0-9_-]{4,128}\.html$/i.test(url.pathname) &&
++            !url.search &&
++            !url.hash
++        );
++    }
++
+     if (resolverId === "streamtape") {
+         return (
+             url.protocol === "https:" &&
+             RESOLVER_HOSTS.streamtape.hosts.has(hostname) &&
+
+diff --git a/backend/services/sources/playback-manager.service.js b/backend/services/sources/playback-manager.service.js
+index 0000000..1111111 100644
+--- a/backend/services/sources/playback-manager.service.js
++++ b/backend/services/sources/playback-manager.service.js
+@@ -23,6 +23,7 @@ import {
+ const ALLOWED_RESOLVERS = new Set([
+     "vimeos",
+     "streamwish",
++    "fastream",
+     "filelions",
+     "streamtape",
+ ]);
+@@ -178,6 +179,7 @@ export async function createPlaybackSource(id, sourceId) {
+                         provider:
+                             candidate.resolverProvider || candidate.provider,
+                         resolverId: candidate.resolverId,
++                        referer: candidate.headers?.Referer ?? null,
+                     }
+                 );

@@ -1,4 +1,8 @@
 import {
+    fastreamExtractor,
+} from "./extractors/fastream.extractor.js";
+
+import {
     filelionsExtractor,
 } from "./extractors/filelions.extractor.js";
 
@@ -19,6 +23,7 @@ import {
 } from "./resolver-normalizer.service.js";
 
 const extractors = [
+    fastreamExtractor,
     filelionsExtractor,
     streamtapeExtractor,
     streamwishExtractor,
@@ -39,6 +44,7 @@ function createResolverDispatcher({
             signal,
             provider = "Resolver",
             resolverId = null,
+            referer = null,
         } = {}) {
             if (signal?.aborted) {
                 throw createAbortError();
@@ -53,8 +59,7 @@ function createResolverDispatcher({
             }
 
             // When the source declares a resolver, honor that exact ID.
-            // This avoids routing overlapping VidHide/FileLions hosts through
-            // whichever extractor happens to appear first in the array.
+            // This avoids routing overlapping hosts through the wrong extractor.
             const extractor = resolverId
                 ? availableExtractors.find(
                     item =>
@@ -89,7 +94,7 @@ function createResolverDispatcher({
 
             const result = await extractor.resolve(
                 normalizedUrl,
-                { signal }
+                { signal, referer }
             );
 
             if (signal?.aborted) {

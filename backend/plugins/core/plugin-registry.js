@@ -5,9 +5,12 @@ export function registerPlugin(plugin) {
         throw new Error("El plugin debe tener id y name");
     }
 
-    if (typeof plugin.searchMovie !== "function") {
+    const supportsMovies = typeof plugin.searchMovie === "function";
+    const supportsEpisodes = typeof plugin.searchEpisode === "function";
+
+    if (!supportsMovies && !supportsEpisodes) {
         throw new Error(
-            `El plugin ${plugin.id} no implementa searchMovie()`
+            `El plugin ${plugin.id} debe implementar searchMovie() o searchEpisode()`
         );
     }
 

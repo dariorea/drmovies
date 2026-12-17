@@ -11,6 +11,7 @@ import {
     streamPlayback,
     streamPlaybackOriginal,
     streamCuevanaNormalizedResource,
+    streamSeriesMetroFastreamRemuxedResource,
     streamHlsResource,
 } from "../controllers/playback-stream.controller.js";
 
@@ -35,6 +36,15 @@ router.get(
 router.head(
     "/sessions/:id/normalized/:file",
     streamCuevanaNormalizedResource
+);
+
+router.get(
+    "/sessions/:id/remuxed/:file",
+    streamSeriesMetroFastreamRemuxedResource
+);
+router.head(
+    "/sessions/:id/remuxed/:file",
+    streamSeriesMetroFastreamRemuxedResource
 );
 
 router.get(

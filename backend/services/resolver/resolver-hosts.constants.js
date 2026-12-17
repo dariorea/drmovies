@@ -11,3 +11,7 @@ export const STREAMTAPE_HOSTS = new Set([
     "scloud.online",
     "stape.fun",
 ]);
+
+export const FASTREAM_HOSTS = new Set([
+    "fastream.to",
+]);

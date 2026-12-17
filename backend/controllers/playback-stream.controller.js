@@ -12,6 +12,11 @@ import {
 } from "../services/sources/cuevana-hls-normalizer.service.js";
 
 import {
+    ensureSeriesMetroFastreamHlsRemuxed,
+    getSeriesMetroFastreamRemuxedFile,
+} from "../services/sources/seriesmetro-fastream-hls-remuxer.service.js";
+
+import {
     resolvePlaybackSession,
 } from "../services/sources/playback-session.service.js";
 
@@ -992,6 +997,85 @@ function buildCuevanaNormalizedManifest(manifest, sessionId) {
 }
 
 
+function isSeriesMetroFastreamHlsSource(source) {
+    return Boolean(
+        source?.pluginId === "seriesmetro" &&
+        (
+            String(source.server ?? "").trim().toLowerCase() === "fastream" ||
+            String(source.resolverId ?? "").trim().toLowerCase() === "fastream"
+        ) &&
+        source.format === "hls" &&
+        source.deliveryType === "hls"
+    );
+}
+
+
+function buildSeriesMetroFastreamRemuxedManifest(manifest, sessionId) {
+    if (!manifest.trimStart().startsWith("#EXTM3U")) {
+        throw new Error("INVALID_SERIESMETRO_REMUX_MANIFEST");
+    }
+
+    const basePath =
+        `/api/playback/sessions/${encodeURIComponent(sessionId)}/remuxed/`;
+
+    return manifest.split(/\r?\n/).map(line => {
+        const trimmed = line.trim();
+
+        if (!trimmed) return line;
+
+        if (trimmed.startsWith("#")) {
+            return line.replace(/\bURI="([^"]+)"/g, (_match, reference) => {
+                const filename = path.basename(reference);
+
+                if (
+                    filename !== reference ||
+                    !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+                    filename.includes("..")
+                ) {
+                    throw new Error("INVALID_SERIESMETRO_REMUX_RESOURCE");
+                }
+
+                return `URI="${basePath}${encodeURIComponent(filename)}"`;
+            });
+        }
+
+        const filename = path.basename(trimmed);
+
+        if (
+            filename !== trimmed ||
+            !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+            filename.includes("..") ||
+            !filename.endsWith(".ts")
+        ) {
+            throw new Error("INVALID_SERIESMETRO_REMUX_RESOURCE");
+        }
+
+        return `${basePath}${encodeURIComponent(filename)}`;
+    }).join("\n");
+}
+
+
+async function sendSeriesMetroFastreamRemuxedManifest(req, res, sessionId) {
+    const playlistPath = await ensureSeriesMetroFastreamHlsRemuxed(sessionId);
+    const manifest = await readFile(playlistPath, "utf8");
+    const rewritten = buildSeriesMetroFastreamRemuxedManifest(
+        manifest,
+        sessionId
+    );
+    const body = Buffer.from(rewritten, "utf8");
+
+    res.status(200);
+    res.setHeader(
+        "Content-Type",
+        "application/vnd.apple.mpegurl"
+    );
+    res.setHeader("Content-Length", body.length);
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.end(body);
+}
+
+
 async function sendCuevanaNormalizedManifest(req, res, sessionId) {
     const playlistPath = await ensureCuevanaHlsNormalized(sessionId);
     const manifest = await readFile(playlistPath, "utf8");
@@ -1037,9 +1121,20 @@ export async function streamPlayback(req, res) {
                 });
             }
     
+            // SeriesMetro/Fastream: reconstruimos únicamente el contenedor
+            // MPEG-TS con FFmpeg (-c copy), sin recodificar audio ni video.
+            if (isSeriesMetroFastreamHlsSource(source)) {
+                return await sendSeriesMetroFastreamRemuxedManifest(
+                    req,
+                    res,
+                    session.id
+                );
+            }
+
             // Cuevana Pro: reconstruimos el HLS mediante FFmpeg para
             // normalizar la línea temporal del video antes de Shaka.
             if (
+                session.contentType !== "episode" &&
                 source.pluginId === "cuevanapro" &&
                 source.format === "hls" &&
                 source.deliveryType === "hls"
@@ -1087,10 +1182,35 @@ export async function streamPlayback(req, res) {
             });
     
             if (!res.headersSent) {
+                if (error.message === "EPISODE_PLAYBACK_NOT_APPROVED") {
+                    return res.status(403).json({
+                        error: "El proveedor del episodio no está habilitado para reproducción",
+                        code: error.message,
+                    });
+                }
+
+                if (
+                    error.message === "SOURCE_SESSION_MISMATCH" ||
+                    error.message === "SOURCE_EPISODE_MISMATCH"
+                ) {
+                    return res.status(409).json({
+                        error: "La sesión no coincide con la fuente de reproducción",
+                        code: error.message,
+                    });
+                }
+
                 if (error.message === "CUEVANA_NORMALIZER_BUSY") {
                     res.setHeader("Retry-After", "10");
                     return res.status(503).json({
                         error: "El procesador de Cuevana está ocupado. Intentá nuevamente en unos segundos.",
+                        code: error.message,
+                    });
+                }
+
+                if (error.message === "SERIESMETRO_FASTREAM_REMUX_BUSY") {
+                    res.setHeader("Retry-After", "10");
+                    return res.status(503).json({
+                        error: "El procesador de SeriesMetro/Fastream está ocupado. Intentá nuevamente en unos segundos.",
                         code: error.message,
                     });
                 }
@@ -1115,11 +1235,16 @@ export async function streamPlayback(req, res) {
                 req.params.id
             );
     
-            if (
-                source.pluginId !== "cuevanapro" ||
-                source.format !== "hls" ||
-                source.deliveryType !== "hls"
-            ) {
+            const isCuevanaMovieHls =
+                session.contentType !== "episode" &&
+                source.pluginId === "cuevanapro" &&
+                source.format === "hls" &&
+                source.deliveryType === "hls";
+
+            const isSeriesMetroFastreamHls =
+                isSeriesMetroFastreamHlsSource(source);
+
+            if (!isCuevanaMovieHls && !isSeriesMetroFastreamHls) {
                 return res.status(404).end();
             }
     
@@ -1131,7 +1256,7 @@ export async function streamPlayback(req, res) {
                 source.url
             );
         } catch (error) {
-            console.error("[CUEVANA ORIGINAL HLS]", {
+            console.error("[PLAYBACK ORIGINAL HLS]", {
                 message: error.message,
                 code: error.code,
             });
@@ -1156,6 +1281,7 @@ export async function streamPlayback(req, res) {
             );
     
             if (
+                session.contentType === "episode" ||
                 source.pluginId !== "cuevanapro" ||
                 source.format !== "hls" ||
                 source.deliveryType !== "hls"
@@ -1231,7 +1357,86 @@ export async function streamPlayback(req, res) {
     }
     
     
-    export async function streamHlsResource(req, res) {
+    // Sirve únicamente segmentos creados por el remultiplexador Fastream
+// de la sesión. El nombre de archivo se valida y la ruta queda confinada
+// al directorio temporal administrado por el servicio.
+export async function streamSeriesMetroFastreamRemuxedResource(req, res) {
+    try {
+        const { session, source } = resolvePlaybackSession(req.params.id);
+
+        if (!isSeriesMetroFastreamHlsSource(source)) {
+            return res.status(404).end();
+        }
+
+        const filename = String(req.params.file ?? "");
+
+        if (
+            !/^[a-zA-Z0-9._-]+$/.test(filename) ||
+            filename.includes("..") ||
+            !filename.endsWith(".ts")
+        ) {
+            return res.status(400).end();
+        }
+
+        const filePath = await getSeriesMetroFastreamRemuxedFile(
+            session.id,
+            filename
+        );
+
+        if (!filePath) {
+            return res.status(404).end();
+        }
+
+        const stream = createReadStream(filePath);
+
+        res.status(200);
+        res.setHeader("Content-Type", "video/mp2t");
+        res.setHeader("Cache-Control", "private, max-age=3600");
+
+        stream.on("error", error => {
+            console.error("[SERIESMETRO FASTREAM REMUXED RESOURCE]", {
+                message: error.message,
+                sessionId: session.id,
+                filename,
+            });
+
+            if (!res.headersSent) {
+                res.status(404).end();
+            } else {
+                res.destroy(error);
+            }
+        });
+
+        res.on("close", () => {
+            if (!res.writableEnded) stream.destroy();
+        });
+
+        if (req.method === "HEAD") {
+            stream.destroy();
+            return res.end();
+        }
+
+        return stream.pipe(res);
+
+    } catch (error) {
+        console.error("[SERIESMETRO FASTREAM REMUXED RESOURCE ERROR]", {
+            message: error.message,
+            code: error.code,
+        });
+
+        if (!res.headersSent) {
+            return res.status(502).json({
+                error: "No se pudo obtener el segmento remultiplexado",
+                code: error.code ?? null,
+            });
+        }
+
+        res.destroy(error);
+    }
+}
+
+
+export async function streamHlsResource(req, res) {
         try {
             const { session, source } = resolvePlaybackSession(
                 req.params.id

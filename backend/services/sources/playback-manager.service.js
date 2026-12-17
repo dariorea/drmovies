@@ -28,6 +28,7 @@ const ALLOWED_RESOLVERS = new Set([
     "streamwish",
     "filelions",
     "streamtape",
+    "fastream",
 ]);
 
 function canUseInternalProxy(source) {
@@ -180,6 +181,13 @@ export async function prepareMoviePlayback({
                         provider:
                             candidate.resolverProvider || candidate.provider,
                         resolverId: candidate.resolverId,
+                        // El extractor Fastream necesita el Referer de la
+                        // página que contiene el iframe. Los demás extractores
+                        // simplemente ignoran esta opción.
+                        referer:
+                            candidate.headers?.Referer ??
+                            candidate.headers?.referer ??
+                            null,
                     }
                 );
 

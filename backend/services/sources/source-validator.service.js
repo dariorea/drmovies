@@ -1,4 +1,3 @@
-
 import ipaddr from "ipaddr.js";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
@@ -8,12 +7,17 @@ import {
 } from "../resolver/extractors/filelions.extractor.js";
 
 import {
+    FASTREAM_HOSTS,
     STREAMTAPE_HOSTS,
 } from "../resolver/resolver-hosts.constants.js";
 
 const SUPPORTED_FORMATS = new Set(["mp4", "hls", "dash"]);
 
 const RESOLVER_HOSTS = {
+    fastream: {
+        hosts: FASTREAM_HOSTS,
+    },
+
     vimeos: {
         hosts: new Set(["vimeos.net"]),
     },
@@ -139,6 +143,17 @@ function normalizeHeaders(headers) {
 }
 
 function validateResolverUrl(resolverId, url, hostname) {
+    if (resolverId === "fastream") {
+        return (
+            url.protocol === "https:" &&
+            RESOLVER_HOSTS.fastream.hosts.has(hostname) &&
+            url.pathname.length > 1 &&
+            url.pathname.length <= 512 &&
+            url.search.length <= 2048 &&
+            !url.hash
+        );
+    }
+
     if (resolverId === "vimeos") {
         return (
             url.protocol === "https:" &&

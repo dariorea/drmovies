@@ -13,7 +13,7 @@ import { useFetch } from "../../hooks/useFetch"
 import type { Media } from "../../types/Movie"
 
 import styles from "./seriedetail.module.css"
-import { SeriesPlayer } from "../../components/SeriesEpisodes/SeriesPlayer"
+import { SeriesPlayback } from "../../components/SeriesEpisodes/SeriesPlayback"
 
 export const SeriesDetail = () => {
 
@@ -149,7 +149,7 @@ export const SeriesDetail = () => {
                 {season !== null &&
                     episode !== null && (
                         <div className={styles.playerContainer} >
-                            <SeriesPlayer
+                            <SeriesPlayback
                                 id={Number(id)}
                                 season={season}
                                 episode={episode}
