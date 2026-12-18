@@ -1,0 +1,839 @@
+{
+  "generatedAt": "2026-12-18T05:27:31.814Z",
+  "site": "https://www.doramasyt.com",
+  "note": "Una etiqueta Latino en el catálogo no confirma el idioma real del audio. ffprobe puede mostrar etiquetas de idioma, pero no diferencia por sí solo el doblaje latino del castellano.",
+  "options": {
+    "ffprobe": false,
+    "noBaseline": false,
+    "maxPlayers": 12,
+    "delayMs": 700,
+    "probePerMovie": 1
+  },
+  "movies": [
+    {
+      "tmdbId": "662237",
+      "title": "Dulce y amargo",
+      "year": 2021,
+      "slug": "dulce-y-amargo-latino-sub-espanol",
+      "catalog": "listed_as_latino",
+      "watchPage": {
+        "episodeNumber": 1,
+        "statusCode": 200
+      },
+      "strictParserCount": 7,
+      "flexibleParserCount": 7,
+      "detectedPlayerLabels": [
+        "mixdrop",
+        "filemoon",
+        "voe",
+        "vid-guard",
+        "mega",
+        "cloud"
+      ],
+      "players": [
+        {
+          "label": "filemoon",
+          "embedHost": "filemoon.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "voe",
+          "embedHost": "voe.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "doodstream",
+          "embedHost": "doodstream.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "mixdropco",
+          "embedHost": "mixdrop.co",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "ok",
+          "embedHost": "ok.ru",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "embedwish",
+          "embedHost": "embedwish.com",
+          "resolverStatus": "unavailable",
+          "resolverId": "streamwish",
+          "streams": []
+        },
+        {
+          "label": "vid-guard",
+          "embedHost": "vid-guard.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        }
+      ],
+      "status": "players_found_but_resolvers_do_not_support_them",
+      "playersNotChecked": 0,
+      "baseline": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "embed69",
+              "provider": "Embed69",
+              "server": "Embed69",
+              "language": "Varios idiomas",
+              "quality": "Reproductor oficial",
+              "format": "iframe",
+              "resolverId": null,
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "seriesmetro",
+          "pluginName": "SeriesMetro",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "seriesmetro",
+              "provider": "SeriesMetro",
+              "server": "Fastream",
+              "language": "Subtitulado",
+              "quality": "Desconocida",
+              "format": "resolver",
+              "resolverId": "fastream",
+              "status": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tmdbId": "633374",
+      "title": "Venganza por el pasado",
+      "year": 2022,
+      "slug": "venganza-por-el-pasado-latino-sub-espanol",
+      "catalog": "listed_as_latino",
+      "watchPage": {
+        "episodeNumber": 1,
+        "statusCode": 200
+      },
+      "strictParserCount": 8,
+      "flexibleParserCount": 8,
+      "detectedPlayerLabels": [
+        "luluvdo",
+        "lulu",
+        "mixdrop",
+        "filemoon",
+        "voe",
+        "strwish",
+        "listeamed",
+        "pixeldrain",
+        "1cloudfile",
+        "mega",
+        "mediafire",
+        "fireload",
+        "cloud"
+      ],
+      "players": [
+        {
+          "label": "filemoon",
+          "embedHost": "filemoon.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "voe",
+          "embedHost": "voe.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "doodstream",
+          "embedHost": "doodstream.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "ok",
+          "embedHost": "ok.ru",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "listeamed",
+          "embedHost": "listeamed.net",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "strwish",
+          "embedHost": "strwish.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "mixdrop",
+          "embedHost": "mixdrop.is",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "luluvdo",
+          "embedHost": "luluvdo.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        }
+      ],
+      "status": "players_found_but_resolvers_do_not_support_them",
+      "playersNotChecked": 0,
+      "baseline": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamTape",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamtape",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamTape",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamtape",
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "embed69",
+              "provider": "Embed69",
+              "server": "Embed69",
+              "language": "Varios idiomas",
+              "quality": "Reproductor oficial",
+              "format": "iframe",
+              "resolverId": null,
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "seriesmetro",
+          "pluginName": "SeriesMetro",
+          "status": "success",
+          "sources": []
+        }
+      ]
+    },
+    {
+      "tmdbId": "838209",
+      "title": "Exhuma: La tumba del diablo",
+      "year": 2024,
+      "slug": "exhuma-la-tumba-del-diablo-latino-sub-espanol",
+      "catalog": "listed_as_latino",
+      "watchPage": {
+        "episodeNumber": 1,
+        "statusCode": 200
+      },
+      "strictParserCount": 8,
+      "flexibleParserCount": 8,
+      "detectedPlayerLabels": [
+        "luluvdo",
+        "lulu",
+        "mixdrop",
+        "filemoon",
+        "uqload",
+        "listeamed",
+        "pixeldrain",
+        "1cloudfile",
+        "mega",
+        "mediafire",
+        "cloud"
+      ],
+      "players": [
+        {
+          "label": "filemoon",
+          "embedHost": "filemoon.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "doodstream",
+          "embedHost": "doodstream.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "luluvdo",
+          "embedHost": "luluvdo.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "listeamed",
+          "embedHost": "listeamed.net",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "uqload",
+          "embedHost": "uqload.ws",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "mixdrop",
+          "embedHost": "mixdrop.is",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "ok",
+          "embedHost": "ok.ru",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "playerwish",
+          "embedHost": "playerwish.com",
+          "resolverStatus": "resolved",
+          "resolverId": "streamwish",
+          "streams": [
+            {
+              "host": "vibuxer.com",
+              "kind": "hls",
+              "quality": "Desconocida",
+              "server": "streamwish",
+              "hasReferer": true
+            }
+          ]
+        }
+      ],
+      "status": "at_least_one_resolver_opened",
+      "playersNotChecked": 0,
+      "baseline": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamTape",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamtape",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "embed69",
+              "provider": "Embed69",
+              "server": "Embed69",
+              "language": "Varios idiomas",
+              "quality": "Reproductor oficial",
+              "format": "iframe",
+              "resolverId": null,
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "seriesmetro",
+          "pluginName": "SeriesMetro",
+          "status": "success",
+          "sources": []
+        }
+      ]
+    },
+    {
+      "tmdbId": "635996",
+      "title": "Wonderland",
+      "year": 2024,
+      "slug": "wonderland-latino-sub-espanol",
+      "catalog": "listed_as_latino",
+      "watchPage": {
+        "episodeNumber": 1,
+        "statusCode": 200
+      },
+      "strictParserCount": 10,
+      "flexibleParserCount": 10,
+      "detectedPlayerLabels": [
+        "luluvdo",
+        "lulu",
+        "mixdrop",
+        "filemoon",
+        "voe",
+        "wishonly",
+        "uqload",
+        "listeamed",
+        "pixeldrain",
+        "1cloudfile",
+        "mega",
+        "mediafire",
+        "fireload",
+        "cloud"
+      ],
+      "players": [
+        {
+          "label": "mega",
+          "embedHost": "mega.nz",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "filemoon",
+          "embedHost": "filemoon.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "voe",
+          "embedHost": "voe.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "lulu",
+          "embedHost": "luluvdo.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "doodstream",
+          "embedHost": "doodstream.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "streamsilk",
+          "embedHost": "streamsilk.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "uqload",
+          "embedHost": "uqload.ws",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "mixdrop",
+          "embedHost": "mixdrop.is",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "listeamed",
+          "embedHost": "listeamed.net",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "wishonly",
+          "embedHost": "wishonly.site",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        }
+      ],
+      "status": "players_found_but_resolvers_do_not_support_them",
+      "playersNotChecked": 0,
+      "baseline": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamTape",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamtape",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamTape",
+              "language": "Español",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamtape",
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "embed69",
+              "provider": "Embed69",
+              "server": "Embed69",
+              "language": "Varios idiomas",
+              "quality": "Reproductor oficial",
+              "format": "iframe",
+              "resolverId": null,
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "seriesmetro",
+          "pluginName": "SeriesMetro",
+          "status": "success",
+          "sources": []
+        }
+      ]
+    },
+    {
+      "tmdbId": "760497",
+      "title": "La partida de Go",
+      "year": 2025,
+      "slug": "la-partida-de-go-latino-sub-espanol",
+      "catalog": "listed_as_latino",
+      "watchPage": {
+        "episodeNumber": 1,
+        "statusCode": 200
+      },
+      "strictParserCount": 7,
+      "flexibleParserCount": 7,
+      "detectedPlayerLabels": [
+        "luluvdo",
+        "lulu",
+        "mxdrop",
+        "filemoon",
+        "voe",
+        "listeamed",
+        "pixeldrain",
+        "1cloudfile",
+        "cloud"
+      ],
+      "players": [
+        {
+          "label": "filemoon",
+          "embedHost": "filemoon.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "voe",
+          "embedHost": "voe.sx",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "mxdrop",
+          "embedHost": "mxdrop.to",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "dhcplay",
+          "embedHost": "dhcplay.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "listeamed",
+          "embedHost": "listeamed.net",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "luluvdo",
+          "embedHost": "luluvdoo.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        },
+        {
+          "label": "do7go",
+          "embedHost": "do7go.com",
+          "resolverStatus": "unsupported_embed",
+          "resolverId": null,
+          "streams": []
+        }
+      ],
+      "status": "players_found_but_resolvers_do_not_support_them",
+      "playersNotChecked": 0,
+      "baseline": [
+        {
+          "pluginId": "cuevanapro",
+          "pluginName": "Cuevana Pro",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "StreamWish",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "streamwish",
+              "status": null
+            },
+            {
+              "pluginId": "cuevanapro",
+              "provider": "Cuevana Pro",
+              "server": "VidHide / FileLions",
+              "language": "Latino",
+              "quality": "HD",
+              "format": "resolver",
+              "resolverId": "filelions",
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "embed69",
+          "pluginName": "Embed69",
+          "status": "success",
+          "sources": [
+            {
+              "pluginId": "embed69",
+              "provider": "Embed69",
+              "server": "Embed69",
+              "language": "Varios idiomas",
+              "quality": "Reproductor oficial",
+              "format": "iframe",
+              "resolverId": null,
+              "status": null
+            }
+          ]
+        },
+        {
+          "pluginId": "seriesmetro",
+          "pluginName": "SeriesMetro",
+          "status": "success",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "titlesChecked": 5,
+    "titlesWithPlayerButtons": 5,
+    "titlesWithAtLeastOneResolvedSource": 1,
+    "titlesWithOnlyUnsupportedEmbeds": 4,
+    "totalPlayersFound": 40,
+    "totalPlayersResolved": 1
+  }
+}
